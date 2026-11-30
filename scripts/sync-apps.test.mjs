@@ -1,7 +1,16 @@
 // Pruebas de scripts/sync-apps.mjs. Corren con `node --test` (sin dependencias).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -25,6 +34,20 @@ function write(root, rel, content) {
 function read(root, rel) {
   return readFileSync(join(root, rel), "utf8");
 }
+
+// Escribe un archivo CON permiso de ejecución (como el lanzador de una skill).
+function writeExec(root, rel, content) {
+  write(root, rel, content);
+  chmodSync(join(root, rel), 0o755);
+}
+
+// ¿Tiene permiso de ejecución? (el bit del dueño: lo único que git guarda del modo).
+function isExec(root, rel) {
+  return (statSync(join(root, rel)).mode & 0o100) !== 0;
+}
+
+// Windows no tiene permiso de ejecución en disco: estos tests no aplican allí.
+const SIN_PERMISOS = { skip: process.platform === "win32" };
 
 const LOCK = {
   version: 2,
@@ -514,6 +537,165 @@ test("contrato: front sin clonar → no hay diferencia ni se crea la carpeta", (
   applyPlan(root, plan(root));
   assert.deepEqual(diffPlan(root, plan(root)).diffs, []);
   assert.ok(!existsSync(join(root, "front")));
+  rmSync(root, { recursive: true });
+});
+
+// ── Permiso de ejecución ────────────────────────────────────────────────────
+
+const LANZADOR = ".claude/skills/shadcn/scripts/lanzador";
+
+test("permiso: la copia de un ejecutable queda ejecutable; el resto, no", SIN_PERMISOS, () => {
+  const root = fixture();
+  writeExec(root, LANZADOR, "#!/bin/sh\n");
+  applyPlan(root, plan(root));
+  assert.equal(read(root, `front/${LANZADOR}`), "#!/bin/sh\n");
+  assert.equal(isExec(root, `front/${LANZADOR}`), true);
+  assert.equal(isExec(root, "front/.claude/skills/shadcn/SKILL.md"), false);
+  assert.equal(isExec(root, "front/skills-lock.json"), false); // generado por el sync
+  assert.equal(isExec(root, "front/.sync-estado.json"), false);
+  assert.deepEqual(diffPlan(root, plan(root)).diffs, []);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: un archivo común (sync.files) ejecutable también conserva el permiso", SIN_PERMISOS, () => {
+  const root = fixture();
+  chmodSync(join(root, "PRODUCT.md"), 0o755);
+  applyPlan(root, plan(root));
+  assert.equal(isExec(root, "front/PRODUCT.md"), true);
+  assert.equal(isExec(root, "back/PRODUCT.md"), true);
+  assert.equal(isExec(root, "front/docs/sistema/specs.md"), false);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: copia igual pero SIN permiso → se detecta y se arregla sin force", SIN_PERMISOS, () => {
+  // El caso real: el molde de la app traía el lanzador como 100644.
+  const root = fixture();
+  writeExec(root, LANZADOR, "#!/bin/sh\n");
+  applyPlan(root, plan(root));
+  chmodSync(join(root, "front", LANZADOR), 0o644);
+
+  const { diffs } = diffPlan(root, plan(root));
+  assert.deepEqual(diffs, [{ app: "front", tipo: "permiso", ruta: LANZADOR, exec: true }]);
+
+  const result = applyPlan(root, plan(root));
+  assert.equal(result.applied, true);
+  assert.deepEqual(result.conflicts, []); // un permiso no es trabajo que se pierda
+  assert.equal(isExec(root, `front/${LANZADOR}`), true);
+  assert.equal(read(root, `front/${LANZADOR}`), "#!/bin/sh\n");
+  assert.deepEqual(diffPlan(root, plan(root)).diffs, []);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: copia ejecutable cuya fuente NO lo es → se le quita", SIN_PERMISOS, () => {
+  const root = fixture();
+  applyPlan(root, plan(root));
+  chmodSync(join(root, "back/docs/sistema/specs.md"), 0o755);
+  assert.deepEqual(diffPlan(root, plan(root)).diffs, [
+    { app: "back", tipo: "permiso", ruta: "docs/sistema/specs.md", exec: false },
+  ]);
+  assert.equal(applyPlan(root, plan(root)).applied, true);
+  assert.equal(isExec(root, "back/docs/sistema/specs.md"), false);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: si la fuente gana o pierde el permiso, la copia lo sigue", SIN_PERMISOS, () => {
+  const root = fixture();
+  write(root, LANZADOR, "#!/bin/sh\n"); // aún sin permiso
+  applyPlan(root, plan(root));
+  assert.equal(isExec(root, `front/${LANZADOR}`), false);
+
+  chmodSync(join(root, LANZADOR), 0o755);
+  assert.equal(applyPlan(root, plan(root)).applied, true);
+  assert.equal(isExec(root, `front/${LANZADOR}`), true);
+
+  chmodSync(join(root, LANZADOR), 0o644);
+  assert.equal(applyPlan(root, plan(root)).applied, true);
+  assert.equal(isExec(root, `front/${LANZADOR}`), false);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: contenido cambiado en la fuente + permiso perdido → un solo cambio que arregla ambos", SIN_PERMISOS, () => {
+  const root = fixture();
+  writeExec(root, LANZADOR, "#!/bin/sh\n");
+  applyPlan(root, plan(root));
+  chmodSync(join(root, "front", LANZADOR), 0o644);
+  writeExec(root, LANZADOR, "#!/bin/sh\necho v2\n");
+
+  const { diffs } = diffPlan(root, plan(root));
+  assert.deepEqual(
+    diffs.filter((d) => d.ruta === LANZADOR),
+    [{ app: "front", tipo: "distinto", ruta: LANZADOR, origen: "fuente" }],
+  );
+  assert.equal(applyPlan(root, plan(root)).applied, true);
+  assert.equal(read(root, `front/${LANZADOR}`), "#!/bin/sh\necho v2\n");
+  assert.equal(isExec(root, `front/${LANZADOR}`), true);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: copia editada en la app sigue siendo conflicto; con force queda bien y ejecutable", SIN_PERMISOS, () => {
+  const root = fixture();
+  writeExec(root, LANZADOR, "#!/bin/sh\n");
+  applyPlan(root, plan(root));
+  write(root, `front/${LANZADOR}`, "editado en la app\n");
+  chmodSync(join(root, "front", LANZADOR), 0o644);
+
+  const sinForce = applyPlan(root, plan(root));
+  assert.equal(sinForce.applied, false);
+  assert.deepEqual(sinForce.conflicts.map((d) => d.ruta), [LANZADOR]);
+  assert.equal(isExec(root, `front/${LANZADOR}`), false); // todo o nada
+
+  assert.equal(applyPlan(root, plan(root), { force: true }).applied, true);
+  assert.equal(read(root, `front/${LANZADOR}`), "#!/bin/sh\n");
+  assert.equal(isExec(root, `front/${LANZADOR}`), true);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: git de la app registra el ejecutable como 100755", SIN_PERMISOS, () => {
+  const root = fixture();
+  writeExec(root, LANZADOR, "#!/bin/sh\n");
+  const front = repoPropio(root, "front", "chore/sync-permisos");
+  assert.equal(applyPlan(root, plan(root)).applied, true);
+  git(front, "add", "-A");
+  const modos = git(front, "ls-files", "-s", "--", LANZADOR, ".claude/skills/shadcn/SKILL.md");
+  assert.match(modos, new RegExp(`^100755 .*\\t${LANZADOR}$`, "m"));
+  assert.match(modos, /^100644 .*\t\.claude\/skills\/shadcn\/SKILL\.md$/m);
+  rmSync(root, { recursive: true });
+});
+
+test("permiso: arreglarlo cuenta como escribir en la app (lo frena el trabajo a medias)", SIN_PERMISOS, () => {
+  const root = fixture();
+  writeExec(root, LANZADOR, "#!/bin/sh\n");
+  applyPlan(root, plan(root));
+  const front = repoPropio(root, "front");
+  chmodSync(join(front, LANZADOR), 0o644); // cambio de permiso: es del sync, no frena
+  write(root, "front/src/pagina.tsx", "a medias\n"); // trabajo de otro: sí frena
+
+  const frenado = applyPlan(root, plan(root));
+  assert.equal(frenado.applied, false);
+  assert.deepEqual(frenado.blocked, [
+    { app: "front", branch: "feature/7-x", rutas: ["src/pagina.tsx"] },
+  ]);
+  assert.equal(isExec(root, `front/${LANZADOR}`), false);
+
+  assert.equal(applyPlan(root, plan(root), { allowDirty: true }).applied, true);
+  assert.equal(isExec(root, `front/${LANZADOR}`), true);
+  rmSync(root, { recursive: true });
+});
+
+test("runSync --check: un permiso desalineado sale con 1 y dice qué archivo y qué le falta", SIN_PERMISOS, () => {
+  const root = fixture();
+  writeExec(root, LANZADOR, "#!/bin/sh\n");
+  quiet(() => runSync(root, { check: false }));
+  assert.equal(quiet(() => runSync(root, { check: true })), 0);
+  chmodSync(join(root, "front", LANZADOR), 0o644);
+
+  const { code, out } = captura(() => runSync(root, { check: true }));
+  assert.equal(code, 1);
+  assert.match(out, /\[front\] permiso \(debe ser ejecutable\): \.claude\/skills\/shadcn\/scripts\/lanzador/);
+  assert.equal(isExec(root, `front/${LANZADOR}`), false); // --check solo lee
+
+  assert.equal(quiet(() => runSync(root, { check: false })), 0);
+  assert.equal(quiet(() => runSync(root, { check: true })), 0);
   rmSync(root, { recursive: true });
 });
 

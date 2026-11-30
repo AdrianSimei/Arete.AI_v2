@@ -53,6 +53,10 @@ a escribir, **en todas las apps a la vez**, en dos casos:
 
 Los agentes no usan `--force` ni `--permitir-cambios` sin permiso explícito del humano.
 
+El sync copia también el **permiso de ejecución**: una copia queda ejecutable solo si su
+fuente lo es (p. ej. el lanzador de una skill). Si a una copia le falta o le sobra ese
+permiso, `pnpm verify` lo señala como `permiso` y `pnpm sync:apps` lo corrige sin frenos.
+
 **Contrato de la API.** Si el back publica `openapi.json`, `pnpm sync:apps` copia el
 contrato a `front/contract/openapi.json`. Esa copia entra en el PR del front de la misma
 feature.

@@ -29,10 +29,15 @@
 // Lo que solo falta, o lo que cambió en la fuente, se escribe sin frenos. Al escribir
 // dice en qué rama de cada app quedaron las copias.
 //
+// Permiso de ejecución: cada copia queda ejecutable si y solo si su fuente lo es (el
+// lanzador de una skill, un script). Una copia con el contenido bien pero el permiso mal
+// cuenta como diferencia ("permiso"): --check la señala y el sync la arregla sin frenos.
+//
 // Una app cuya carpeta no existe (repo sin clonar) se salta con aviso: de exigir que
 // esté clonada se encarga check-harness.
 
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -89,6 +94,31 @@ function listFiles(dir) {
   };
   walk(dir);
   return out;
+}
+
+// ¿El archivo tiene permiso de ejecución? Solo se mira el bit del dueño, que es lo único
+// que git guarda del modo (100755 frente a 100644). En Windows no existe en disco: siempre
+// da false, en fuente y en copia, así que allí nunca aparece una diferencia de permiso.
+function esEjecutable(full) {
+  return (statSync(full).mode & 0o100) !== 0;
+}
+
+// Lee un archivo de la raíz como entrada del plan: contenido + permiso de ejecución.
+function entradaDesde(full, dest) {
+  return { dest, content: readFileSync(full), exec: esEjecutable(full) };
+}
+
+// Entrada cuyo contenido genera este script (nunca es ejecutable).
+function entradaGenerada(dest, texto) {
+  return { dest, content: Buffer.from(texto), exec: false };
+}
+
+// Escribe una copia con su contenido y su permiso. writeFileSync conserva el modo de un
+// archivo que ya existe, así que el permiso se fija siempre de forma explícita.
+function escribirCopia(full, entry) {
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, entry.content);
+  chmodSync(full, entry.exec ? 0o755 : 0o644);
 }
 
 function isUnderManaged(dest) {
@@ -261,7 +291,7 @@ export function buildPlan(root, config) {
       errors.push(`sync.files: el origen "${src}" no existe o es una carpeta`);
       continue;
     }
-    common.push({ dest, content: readFileSync(full) });
+    common.push(entradaDesde(full, dest));
   }
   const hasSistemaDocs = [...seenDest].some((d) => d.startsWith("docs/sistema/"));
 
@@ -273,10 +303,9 @@ export function buildPlan(root, config) {
         errors.push(`app "${name}": el agente "${agent}" no existe en .claude/agents/`);
         continue;
       }
-      entries.push({
-        dest: `.claude/agents/${agent}.md`,
-        content: readFileSync(join(root, ".claude/agents", `${agent}.md`)),
-      });
+      entries.push(
+        entradaDesde(join(root, ".claude/agents", `${agent}.md`), `.claude/agents/${agent}.md`),
+      );
     }
     for (const skill of app.skills) {
       if (!allSkills.has(skill)) {
@@ -285,7 +314,7 @@ export function buildPlan(root, config) {
       }
       const base = join(root, ".claude/skills", skill);
       for (const f of listFiles(base)) {
-        entries.push({ dest: `.claude/skills/${skill}/${f}`, content: readFileSync(join(base, f)) });
+        entries.push(entradaDesde(join(base, f), `.claude/skills/${skill}/${f}`));
       }
     }
     if (app.skills.length > 0) {
@@ -300,19 +329,16 @@ export function buildPlan(root, config) {
         for (const s of [...app.skills].sort()) {
           if (lock.skills?.[s]) filtered.skills[s] = lock.skills[s];
         }
-        entries.push({ dest: LOCK, content: Buffer.from(`${JSON.stringify(filtered, null, 2)}\n`) });
+        entries.push(entradaGenerada(LOCK, `${JSON.stringify(filtered, null, 2)}\n`));
       }
     }
     if (hasSistemaDocs) {
-      entries.push({ dest: SISTEMA_README, content: Buffer.from(sistemaReadme(config.files)) });
+      entries.push(entradaGenerada(SISTEMA_README, sistemaReadme(config.files)));
     }
     entries.sort((a, b) => a.dest.localeCompare(b.dest));
     const archivos = {};
     for (const e of entries) archivos[e.dest] = sha256(e.content);
-    entries.push({
-      dest: STATE,
-      content: Buffer.from(`${JSON.stringify({ version: 1, archivos }, null, 2)}\n`),
-    });
+    entries.push(entradaGenerada(STATE, `${JSON.stringify({ version: 1, archivos }, null, 2)}\n`));
     const present = existsSync(join(root, app.path));
     let recorded = null;
     if (present && existsSync(join(root, app.path, STATE))) {
@@ -351,8 +377,11 @@ export function buildPlan(root, config) {
 // ── Comparar y aplicar ──────────────────────────────────────────────────────
 
 export function diffPlan(root, plan) {
-  // Devuelve { diffs: [{ app, tipo: "falta"|"distinto"|"sobra", ruta }], skipped: [app],
-  //            warnings: [texto] }
+  // Devuelve { diffs: [{ app, tipo: "falta"|"distinto"|"permiso"|"sobra", ruta }],
+  //            skipped: [app], warnings: [texto] }
+  // "permiso" = mismo contenido, pero el permiso de ejecución no es el de la fuente; lleva
+  // `exec` (el permiso que debe tener). Si además difiere el contenido es "distinto", y
+  // escribir la copia arregla las dos cosas.
   const diffs = [];
   const skipped = [];
   const warnings = [];
@@ -376,6 +405,8 @@ export function diffPlan(root, plan) {
       const current = readFileSync(full);
       if (!current.equals(e.content)) {
         diffs.push({ app: app.name, tipo: "distinto", ruta: e.dest, origen: origen(e.dest, current) });
+      } else if (esEjecutable(full) !== e.exec) {
+        diffs.push({ app: app.name, tipo: "permiso", ruta: e.dest, exec: e.exec });
       }
     }
     for (const m of MANAGED_DIRS) {
@@ -417,7 +448,8 @@ export function diffPlan(root, plan) {
 // Diferencias que PISARÍAN trabajo hecho dentro de una app: una copia editada allí
 // (distinto con origen "app") o un archivo añadido o cambiado allí en una carpeta
 // gestionada (sobra con origen "app"). Lo que solo falta, o lo que cambió en la fuente,
-// se escribe sin riesgo.
+// se escribe sin riesgo. Tampoco es conflicto un permiso de ejecución distinto ("permiso"):
+// corregirlo no pierde contenido, y el permiso lo decide siempre la fuente.
 // Excepción explícita: la copia de un CONTRATO nunca se edita a mano en la app que lo
 // consume (solo se actualiza desde su dueño), así que si difiere está desactualizada y se
 // actualiza sin --force. Si el dueño está en otra rama, el cambio se ve en el diff de git
@@ -463,7 +495,8 @@ export function trabajoAMedias(plan, diffs) {
 }
 
 export function applyPlan(root, plan, { force = false, allowDirty = false } = {}) {
-  // Escribe lo que falta o difiere y borra lo que sobra en las carpetas gestionadas.
+  // Escribe lo que falta o difiere (en contenido o en permiso de ejecución) y borra lo que
+  // sobra en las carpetas gestionadas.
   // NO escribe nada (todo o nada) si:
   //   - hay conflictos (ver isConflict) y no se pasa force → vienen en `conflicts`;
   //   - una app tiene trabajo a medias (ver trabajoAMedias) y no se pasa allowDirty →
@@ -489,9 +522,8 @@ export function applyPlan(root, plan, { force = false, allowDirty = false } = {}
       rmSync(full);
       continue;
     }
-    const entry = app.entries.find((e) => e.dest === d.ruta);
-    mkdirSync(dirname(full), { recursive: true });
-    writeFileSync(full, entry.content);
+    // falta, distinto o permiso: en los tres casos se escribe la copia con su permiso.
+    escribirCopia(full, app.entries.find((e) => e.dest === d.ruta));
   }
   // Carpetas gestionadas que quedaron vacías tras borrar.
   for (const app of plan.apps) {
@@ -527,8 +559,12 @@ export function runSync(root, { check, force = false, allowDirty = false }) {
   const warn = (m) => console.log(`${YELLOW}[WARN]${RESET}  ${m}`);
   const fail = (m) => console.log(`${RED}[FAIL]${RESET}  ${m}`);
   const list = (ds) => {
-    const why = (d) =>
-      d.origen === "app" ? " (cambiada en la app)" : d.origen === "fuente" ? " (cambió la fuente)" : "";
+    const why = (d) => {
+      if (d.tipo === "permiso") return d.exec ? " (debe ser ejecutable)" : " (no debe ser ejecutable)";
+      if (d.origen === "app") return " (cambiada en la app)";
+      if (d.origen === "fuente") return " (cambió la fuente)";
+      return "";
+    };
     for (const d of ds.slice(0, 20)) fail(`sync: [${d.app}] ${d.tipo}${why(d)}: ${d.ruta}`);
     if (ds.length > 20) fail(`sync: … y ${ds.length - 20} más`);
   };
