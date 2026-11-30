@@ -91,10 +91,10 @@
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
-      "commit": "b49177d32788f2dc585c42831d845dacf1ebed2c",
+      "commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972",
       "sourceType": "github",
       "skillPath": ".claude/skills/impeccable/SKILL.md",
-      "computedHash": "fb14ee9d909ddbae3c2e865da6462e7cf45ca8560e7008c6d7cc4783972ee412",
+      "computedHash": "d2e075ffe2e9908269ba299f76d63171d7a85223b5b4ede8d783088c92a13c53",
       "installMode": "copy"
     },
     "migrate-ai-sdk-v6-to-v7": {
