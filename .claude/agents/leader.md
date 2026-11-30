@@ -399,4 +399,6 @@ completo en chat: lo lees del disco si lo necesitas.
 Reglas propias de este proyecto para este agente. Si chocan con algo de arriba, **mandan
 estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas propias.
 
-{{reglas del proyecto}}
+- **El front es el sitio del estudio Arete.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
+- **Fuente de diseño:** `front/PRODUCT.md` y `front/DESIGN.md` (resumen del sistema de diseño en `front/design-system/`). Toda feature de UI se especifica y valida contra ellos. Inclúyelos siempre al despachar `frontend-developer`, `spec_author` y `code-reviewer`.
+- **i18n:** todo texto visible existe en ES (por defecto) y EN vía `next-intl`; ningún spec de UI se aprueba sin ambos idiomas.

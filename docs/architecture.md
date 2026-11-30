@@ -3,66 +3,67 @@
 > Visión de conjunto: las apps, el contrato entre ellas y el flujo de datos extremo a
 > extremo. La arquitectura INTERNA de cada app vive en `<app>/docs/architecture.md`.
 > El `code-reviewer` evalúa contra ambos niveles. **Si no está aquí, no es un requisito.**
->
-> 🧩 PLANTILLA: rellena los `{{huecos}}` al preparar el proyecto (AGENTS.md §0) y borra
-> este aviso.
 
-**Proyecto:** {{PROJECT_NAME}}
-**Descripción:** {{PROJECT_DESCRIPTION}}
+**Proyecto:** Arete.AI_v2
+**Descripción:** Sitio del estudio Arete.AI (marca padre): agentes de IA para empresas.
+Los productos (Arete Palestra y los que vengan) viven en repos aparte.
+
+## Qué es Arete.AI
+
+Arete.AI es **la marca padre: un estudio** que construye sistemas multiagente para
+empresas (legal y fiscal, salud, deporte…) y los lleva a producción. Cada producto
+propio se llama «Arete + una palabra» (el primero es **Arete Palestra**) y **no** se
+construye en este proyecto: aquí solo vive el sitio público del estudio.
 
 ## Apps del sistema
 
-| App | Carpeta | Stack | Responsabilidad |
-|-----|---------|-------|-----------------|
-| front | `front/` | Next.js + TS | {{UI: presenta, captura, valida en el borde}} |
-| back  | `back/`  | {{NestJS}} + TS + Prisma | {{API: dueña de los datos y la lógica de dominio}} |
+| App | Carpeta | Repo | Stack | Responsabilidad |
+|-----|---------|------|-------|-----------------|
+| front | `front/` | `AdrianSimei/Arete.AI_v2_landing` | Next.js + TS + Tailwind v4 + shadcn/ui + GSAP + next-intl + AI SDK | Sitio del estudio: contenido de marketing (ES/EN), formulario de waitlist/contacto y demo de agente con IA |
 
-Regla de desacoplamiento: cada app es autocontenida (deps, verify, docs propios) y vive
-en **su propio repo**. **Las apps solo se hablan por el contrato de la API**, nunca por
-imports cruzados ni acceso directo a la base de datos de la otra.
+Hoy el sistema tiene **una sola app**. No hay backend propio: lo que necesita servidor
+(enviar el formulario, llamar al modelo de IA) corre en el servidor de Next.js
+(Route Handlers / Server Actions). Si un día hace falta una API propia, se registra como
+app nueva (`feature_list.json → apps`) y esta sección define el contrato.
 
-## Contrato entre apps
+## Fuente de diseño
 
-- **Transporte:** {{REST JSON sobre HTTPS}}. Base URL por entorno: {{...}}.
-- **Fuente de verdad del contrato:** el `design.md` del spec de cada feature define
-  los endpoints/tipos que introduce; ninguna app lo cambia unilateralmente.
-- **Contrato publicado (opcional):** {{si el back genera `back/openapi.json`, la raíz lo
-  copia a `front/contract/openapi.json` con `pnpm sync:apps` (ya previsto en
-  `feature_list.json → sync.contracts`) y el front genera sus tipos desde esa copia. Si el
-  proyecto no usa OpenAPI, borra esta línea y la entrada de `sync.contracts`.}}
-- **Validación en ambos lados:** el back valida requests (Zod en el borde); el front
-  valida las respuestas con Zod antes de usarlas.
-- **Errores:** {{formato de error común: status HTTP + cuerpo `{ code, message }`}}.
+- El sistema de diseño de Arete.AI vive en `front/design-system/` (copia íntegra del
+  export original, solo referencia) y se resume en **`front/PRODUCT.md`** y
+  **`front/DESIGN.md`**. Toda UI se valida contra ellos.
+- Los tokens (`tokens.css`) son la **única** fuente de color, tipografía, espaciado,
+  radio, sombra y movimiento: se traducen al tema de Tailwind v4, no se duplican a mano.
+- Los componentes del export (`bundle.js`, React 18 global) **no** se usan en runtime:
+  se reimplementan con shadcn/ui + Radix siguiendo cada `components/<X>/README.md`.
 
-## Auth y acceso a datos — Patrón A
+## Integraciones de servidor (dentro de front)
 
-- **Front:** `@supabase/ssr` **solo** para login/sesión (cookies del App Router,
-  `lib/supabase/` + `middleware.ts`). Envía el **JWT** a la API en cada llamada.
-- **Back:** valida ese JWT con sus guards de rol y es el **único** que toca los datos
-  de dominio.
-- **Regla dura:** el front **nunca** consulta tablas de dominio en Supabase directo.
-  Los datos de dominio **siempre** pasan por la API.
+- **Formulario (waitlist/contacto):** Server Action o Route Handler; valida con Zod en
+  el servidor. Destino de los datos: **pendiente** (se decide en la feature del formulario:
+  servicio de email, base de datos…). Nunca se expone una credencial al cliente.
+- **Demo de IA:** Route Handler con Vercel AI SDK; la clave del proveedor solo en el
+  servidor (`.env`, nunca `NEXT_PUBLIC_*`). Límite de uso y de longitud de entrada para
+  no exponer costo abierto.
+- **Errores:** las rutas de servidor responden status HTTP + cuerpo `{ code, message }`;
+  el cliente muestra un mensaje que dice qué hacer (regla de contenido de la marca).
 
 ## Flujo de datos extremo a extremo
 
 ```
-Usuario
+Visitante
   │
   ▼
-front (Next.js) ── fetch/Server Action + JWT ──► back (API)
-  │                                               │  guards (JWT/roles)
-  │                                               ▼
-  │                                        dominio + Prisma
-  │                                               │
-  ◄──────────── respuesta validada (Zod) ─────────┘
-{{ajusta este diagrama al proyecto real}}
+front (Next.js, /es · /en)
+  ├─ páginas de contenido ── render en servidor (RSC), sin datos de dominio
+  ├─ formulario ─────────── Server Action → Zod → destino pendiente
+  └─ demo de IA ─────────── Route Handler → AI SDK → proveedor del modelo (stream)
 ```
 
 ## Qué NO hacer (nivel sistema)
 
-- No saltarse el contrato: nada de que el front lea la BD, ni de que el back devuelva
-  formas no pactadas en el spec.
-- No duplicar lógica de dominio en el front ({{la cascada, reglas de negocio}} viven
-  en el back).
-- No acoplar apps por imports o paquetes compartidos improvisados: son repos distintos.
-  Si surge la necesidad real de compartir tipos, se decide explícitamente con el humano.
+- No construir aquí productos (Palestra u otros): este repo es solo el sitio del estudio.
+- No usar `bundle.js` del sistema de diseño en runtime ni colores/tamaños fuera de los
+  tokens.
+- No llamar al proveedor de IA ni a servicios con credenciales desde el cliente.
+- No acoplar con otros repos por imports o paquetes compartidos improvisados. Si surge la
+  necesidad real de compartir tipos o diseño, se decide explícitamente con el humano.

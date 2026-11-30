@@ -296,4 +296,8 @@ Always prioritize effectiveness, efficiency, and safety while building prompt sy
 Reglas propias de este proyecto para este agente. Si chocan con algo de arriba, **mandan
 estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas propias.
 
-{{reglas del proyecto}}
+- **El front es el sitio del estudio Arete.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
+- **La demo de IA representa al estudio:** cada respuesta dice en qué se basa («Con base en…»), nunca «La IA recomienda…»; lo que viene de fuera lleva su fuente con enlace y, si la evidencia es poca, lo dice.
+- Los agentes extraen, analizan y proponen: no toman decisiones legales, médicas ni deportivas por la persona.
+- Responde en el idioma del visitante (ES por defecto, EN), de tú, sin emojis ni signos de exclamación.
+- La clave del proveedor vive solo en el servidor; limita longitud de entrada y uso para acotar el costo.

@@ -111,4 +111,4 @@ implementen **en paralelo**, cada uno contra la misma definición.
 Reglas propias de este proyecto para este agente. Si chocan con algo de arriba, **mandan
 estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas propias.
 
-{{reglas del proyecto}}
+Ninguna.

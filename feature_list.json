@@ -1,6 +1,6 @@
 {
-  "project": "{{PROJECT_NAME}}",
-  "description": "{{PROJECT_DESCRIPTION}}",
+  "project": "Arete.AI_v2",
+  "description": "Sitio del estudio Arete.AI (marca padre): agentes de IA para empresas. Los productos (Arete Palestra y los que vengan) viven en repos aparte.",
   "apps": {
     "front": {
       "path": "front",
@@ -11,7 +11,7 @@
       ],
       "verify": "node scripts/verify-code.mjs",
       "note": "Vive en su PROPIO repo, creado desde la plantilla sdd-template-front (`pnpm apps:crear`) o descargado con `pnpm apps:clone`. Funciona sola: lleva copia de lo común (sus agentes y skills, docs/sistema/, scripts del arnés) que mantiene `pnpm sync:apps`. Este verify (el que corre la raíz) es solo código; el check-harness de la app lo corre ella misma.",
-      "repo": "{{GITHUB_OWNER}}/{{FRONT_REPO}}",
+      "repo": "AdrianSimei/Arete.AI_v2_landing",
       "template": "AdrianSimei/sdd-template-front",
       "agents": [
         "leader",
@@ -40,44 +40,6 @@
         "shadcn",
         "vercel-react-best-practices"
       ]
-    },
-    "back": {
-      "path": "back",
-      "stack": "API Node (NestJS/Express/Fastify) + TypeScript",
-      "domains": [
-        "api",
-        "ia",
-        "supabase",
-        "prisma"
-      ],
-      "verify": "node scripts/verify-code.mjs",
-      "note": "Igual de autónoma que front, desde sdd-template-back. Para añadir OTRA app (mobile/, workers/): crea su repo con la estructura de una existente, regístrala aquí (path, repo, domains, verify, agents, skills) y corre `pnpm sync:apps`.",
-      "repo": "{{GITHUB_OWNER}}/{{BACK_REPO}}",
-      "template": "AdrianSimei/sdd-template-back",
-      "agents": [
-        "leader",
-        "spec_author",
-        "code-reviewer",
-        "backend-developer",
-        "backend-architect",
-        "database-architect",
-        "prompt-engineer"
-      ],
-      "skills": [
-        "ai-sdk",
-        "migrate-ai-sdk-v6-to-v7",
-        "nodejs-backend-patterns",
-        "prisma-cli",
-        "prisma-client-api",
-        "prisma-compute",
-        "prisma-database-setup",
-        "prisma-driver-adapter-implementation",
-        "prisma-postgres",
-        "prisma-postgres-setup",
-        "senior-architect",
-        "supabase",
-        "supabase-postgres-best-practices"
-      ]
     }
   },
   "sync": {
@@ -97,13 +59,7 @@
       "scripts/app/tracker/github.mjs": "scripts/tracker/github.mjs",
       "scripts/app/tracker/azure-devops.mjs": "scripts/tracker/azure-devops.mjs"
     },
-    "contracts": [
-      {
-        "from": "back/openapi.json",
-        "to": "front/contract/openapi.json",
-        "_nota": "Contrato de la API (OpenAPI): lo genera el back y el front guarda su copia para generar tipos aunque se clone solo. Mientras el back no lo genere, el sync lo ignora. Quita esta línea si el proyecto no usa contrato."
-      }
-    ]
+    "contracts": []
   },
   "tracker": {
     "adapter": "github",
