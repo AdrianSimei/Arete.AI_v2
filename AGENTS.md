@@ -16,163 +16,40 @@
 
 ---
 
-## 0. Preparación del proyecto (SOLO la primera vez)
+## 0. Perfil del proyecto
 
-La plantilla son **tres repos**: `sdd-template` (esta raíz, con todo lo común) y los
-moldes de las apps, `sdd-template-front` y `sdd-template-back`. Un proyecto nuevo:
+> Estado real montado en el arranque (2026-11-30). Sustituye a la checklist de
+> preparación de la plantilla. **En otra máquina:** `git clone` de este repo y
+> `pnpm apps:clone` para descargar las apps dentro; no hay que repetir el arranque.
 
-- crea **el repo de la raíz** desde `sdd-template` — en GitHub, **New repository →
-  Repository template → `sdd-template`**, y luego `git clone`; o en un comando:
+**Arete.AI_v2: el sitio del estudio Arete.AI (marca padre).** Arete.AI construye agentes
+de IA para empresas; sus productos (Arete Palestra y los que vengan) viven en repos
+aparte y **no** se construyen aquí. Visión de sistema: `docs/architecture.md`.
 
-  ```bash
-  gh repo create <dueño>/<proyecto> --template AdrianSimei/sdd-template --private --clone
-  ```
+| Pieza | Valor |
+|---|---|
+| Repo raíz | `AdrianSimei/Arete.AI_v2` (público) — solo `main`, commits directos |
+| Apps | **una**: `front/` → `AdrianSimei/Arete.AI_v2_landing` (privado), ramas `main` + `develop`, molde `sdd-template-front` |
+| Stack de `front` | Next.js (App Router) + TS · Tailwind v4 + shadcn/ui · GSAP + `@gsap/react` · next-intl (ES por defecto + EN; `/` detecta el idioma del navegador) · Vercel AI SDK + `@ai-sdk/anthropic` · Zod · Phosphor (Light) · Poppins · ESLint 9 · Vitest + Testing Library · Playwright |
+| Alcance de `front` | contenido de marketing · formulario waitlist/contacto (destino pendiente) · demo de agente con IA. Sin login ni backend propio. |
+| Diseño | Sistema de diseño de Arete.AI copiado en `front/design-system/`; `front/PRODUCT.md` + `front/DESIGN.md` son el contexto de diseño que el leader pasa a `frontend-developer`. `tokens.css` es la única fuente de tokens. |
+| Tracker | GitHub Projects, adapter `github`. Tablero **«Arete.AI_v2»** = https://github.com/users/AdrianSimei/projects/6 (privado, vinculado a `Arete.AI_v2_landing`) |
+| IDs del tablero | projectId `PVT_kwHOCAPZO84Bt2O4` · Status fieldId `PVTSSF_lAHOCAPZO84Bt2O4zhr9kOs` · Backlog `5459d306` · Spec Ready `311c0680` · In Progress `53462c62` · In review `3599efe9` · Done `c18a35b3` · Blocked `67ed0e2f` |
+| Labels en `Arete.AI_v2_landing` | `complexity:trivial/baja/media/compleja` · `domain:ui` · `domain:ia` · `sdd:false` |
+| Agentes | `leader`, `spec_author`, `code-reviewer`, `frontend-developer`, `prompt-engineer` (los de back siguen en la raíz, sin app que los use). Cada uno lleva sus reglas de proyecto al final. |
+| Skills | las de `feature_list.json → apps.front.skills`, como copias reales (`skills-lock.json`) |
 
-- y crea **cada app como repo propio** desde su molde, con `pnpm apps:crear` (paso 3).
-  Quedan descargadas en `front/` y `back/`, que el repo de la raíz **ignora**.
-
-Cuando el humano te pida **«prepara el proyecto»** en una raíz recién clonada, ejecuta
-esta checklist **en este orden** (el orden importa: el sync no escribe en una app con
-trabajo sin commitear) y confirma cada paso:
-
-1. **Datos del proyecto.** Pregunta al humano lo que no sepas y sustituye en la raíz:
-   `{{PROJECT_NAME}}` y `{{PROJECT_DESCRIPTION}}` (`feature_list.json`,
-   `docs/architecture.md`) y el `name` de `package.json`.
-
-2. **Confirmar el registro de apps.** Revisa `feature_list.json → apps` con el humano:
-   ¿este proyecto usa `front` + `back`? ¿solo una? ¿una app extra (§0.1)? Quita las que
-   no apliquen y, en cada una que quede, pon el nombre real de su repo en `repo`
-   (`<dueño>/<nombre>`, en lugar de `{{GITHUB_OWNER}}/{{FRONT_REPO}}`…). `template` es el
-   molde del que se crea; `agents` y `skills`, lo que recibirá del sync.
-
-3. **Crear las apps.** Requiere `gh auth login`. Crear repos en GitHub no se deshace
-   solo, así que:
-   - corre `pnpm apps:crear --dry-run` y **enseña el plan al humano**;
-   - con su OK, corre `pnpm apps:crear` (repos privados; `--public` si los quiere
-     públicos). Por cada app crea el repo desde su molde, lo descarga en su carpeta y
-     crea la rama `develop`. Si se corta a medias, se puede repetir: continúa.
-   - Si los repos **ya existen** (otra máquina, proyecto ya empezado): `pnpm apps:clone`.
-
-   Recuérdale al humano **proteger `main` y `develop`** en cada repo de GitHub.
-
-4. **Abrir la rama de preparación en cada app.**
-   `git -C <app> checkout -b chore/preparar-proyecto` (desde `develop`). Todo lo que
-   sigue se commitea ahí y entra por PR a `develop` (ver `docs/git-flow.md`).
-
-5. **Rellenar lo común, en la raíz.**
-   - `docs/architecture.md` = visión de sistema: apps, contrato entre ellas, flujo de
-     datos extremo a extremo (plantilla con `{{huecos}}`).
-   - **Reglas del proyecto por agente:** cada `.claude/agents/<agente>.md` termina en una
-     sección «Reglas de este proyecto» con el hueco `{{reglas del proyecto}}`. Pregunta
-     al humano y sustitúyelo por sus reglas, o por «Ninguna.».
-
-6. **Skills sin symlinks.** Regla del arnés: skills como archivos reales bajo
-   `.claude/skills/` **de la raíz**, cero symlinks (a las apps llegan por el sync). Sin
-   menú interactivo, con el flag de copia:
-   `npx skills add <repo> -s <skill> -a claude-code --copy -y`. Sin `--copy`, el CLI
-   instala symlinks hacia `.agents/`, que no son la skill. Cada entrada de
-   `skills-lock.json` lleva `"installMode": "copy"` para que `npx skills update` las
-   reinstale como copia. `check-harness` **falla** si encuentra symlinks en
-   `.claude/skills/`, y **avisa** (sin fallar) si queda la carpeta `.agents/`: es la caché
-   de descarga del CLI, que también queda tras una instalación correcta como
-   `npx skills install`; se puede borrar sin más.
-   **Ojo al actualizar:** si upstream mueve una skill de ruta, `npx skills check` **no
-   avisa** — dice que está al día y la skill se queda congelada. Tras actualizar,
-   comprueba que el `skillPath` de cada entrada del lock sigue existiendo upstream.
-   Si añades una skill nueva, declárala en `feature_list.json → apps.<app>.skills` de la
-   app que la usa: sin eso el sync no se la copia.
-
-7. **Copiar lo común a las apps.** `pnpm sync:apps`, y commit de las copias en cada app
-   (`git -C <app> add -A && git -C <app> commit -m "chore: sincroniza lo común"`).
-   A partir de aquí las copias **no se editan dentro de las apps**.
-
-8. **Preparar cada app, dentro de su carpeta.**
-   - Sustituye sus huecos: `{{PROJECT_NAME}}`, `{{PROJECT_SLUG}}`, `{{GITHUB_OWNER}}`,
-     `{{FRONT_REPO}}`/`{{BACK_REPO}}` (`<app>/feature_list.json`,
-     `<app>/package.json`, `<app>/AGENTS.md`).
-   - **Instala la app + TODO su stack** (ver variantes en §0.1). Cada app trae su
-     `package.json` con los scripts **`typecheck`**, **`lint`** y **`test`** (ajusta
-     `test` al runner real), y `scripts/verify-code.mjs`, que los corre en orden — o
-     avisa y no falla si la app aún no está instalada. Es la **única** definición de
-     "verificar el código" de la app: la usa su `verify` (tras el `check:harness`) y la
-     usa el registro de la raíz (`feature_list.json → apps`). No basta el framework:
-     deja todo instalado para que el worker no tenga que instalar a mitad de una feature.
-   - Rellena `<app>/docs/architecture.md` y `<app>/docs/conventions.md` (plantillas con
-     `{{huecos}}`).
-   - Commit en la rama de preparación.
-
-9. **Elegir y configurar el tracker de backlog.** La config vive en el
-   `feature_list.json` de **cada app** → `tracker.adapter`: `"github"` (GitHub Projects)
-   o `"azure-devops"` (vía MCP). Ver `<app>/scripts/tracker/`. Si es GitHub:
-   - Recuerda al humano correr `gh auth login -s project` una vez.
-   - Crea **en el repo de cada app** las **labels del convenio** (los metadatos SDD
-     viven en labels): `complexity:trivial`, `complexity:baja`, `complexity:media`,
-     `complexity:compleja`; `domain:ui`, `domain:api`, `domain:ia`, `domain:supabase`,
-     `domain:prisma` (y las que necesites); opcionales `name:<slug>` y `sdd:false`.
-   - **El tablero no se configura a mano: se copia** del tablero de referencia "SDD —
-     plantilla" (`gh project copy 5 --source-owner AdrianSimei --target-owner <owner>
-     --title "<Proyecto>"`), que ya trae las 6 columnas, los campos y las vistas. Un
-     tablero para todo el proyecto; cada app filtra sus cards por su `repo`.
-     Formato completo, pasos siguientes y equivalencia con Azure DevOps:
-     **`docs/tracker.md`**.
-   - Convenio de cards: **cada feature = Issue del repo + card vinculada**
-     (`gh issue create` + `gh project item-add`), nunca drafts de `item-create`. Título
-     `<slug> — <qué pasa>` y sección `## Criterios de aceptación` (ver `docs/tracker.md`).
-     Anota los IDs del Project (projectId, Status fieldId, optionIds) en el
-     "Perfil del proyecto" al reescribir este §0 (paso 11).
-
-10. **Verificar, guardar la raíz y abrir los PR.** Corre `pnpm verify` desde la raíz y
-    confirma que queda verde (el hook `Stop` ya invoca esto mismo). Después:
-    - en la raíz, commit en `main` y `git push` (la raíz no usa ramas ni PR; ver
-      `docs/git-flow.md`);
-    - en el repo de cada app, PR `chore/preparar-proyecto → develop`.
-
-11. **Reescribe este §0 como "Perfil del proyecto".** Al terminar el arranque, sustituye
-    esta checklist por un resumen del estado real montado (repos, stack por app, tracker
-    y tablero, skills instaladas, agentes) — como referencia canónica para futuras
-    sesiones. La checklist ya cumplió su función. Haz lo mismo con el §0 del `AGENTS.md`
-    de cada app.
-
-> **En otra máquina, con el proyecto ya creado:** `git clone` del repo de la raíz y
-> `pnpm apps:clone` para descargar las apps dentro. No se repite esta checklist.
-
-### 0.1 — Variantes por app
-
-- **App `front` (Next.js):**
-  **Instala:** Next.js + TypeScript + ESLint + Vitest + Testing Library + Playwright;
-  **Tailwind CSS** y **shadcn/ui** (`npx shadcn@latest init`, que trae **Radix UI**); si
-  hay IA, `ai` + `@ai-sdk/*` (Vercel AI SDK) y **ai-elements**; si consume Supabase,
-  `@supabase/ssr` (solo auth/sesión — **Patrón A**, ver `docs/architecture.md`).
-  **`verify`:** `check:harness` + `verify-code.mjs` → `typecheck` (`tsc --noEmit`) +
-  `lint` (`eslint .`) + `test` (`vitest run`).
-  Skills que usa: `frontend-design`, `shadcn`, `impeccable`, `vercel-react-best-practices`,
-  `next-*`, `gsap-*` para animación (+ `ai-sdk`/`ai-elements` si hay IA, y
-  `migrate-ai-sdk-v6-to-v7` si hay que migrar código de AI SDK v6). En el arranque corre `impeccable init`
-  para generar **`PRODUCT.md`** y **`DESIGN.md`** (son de cada producto: la plantilla no
-  los trae); son el contexto de diseño que el leader pasa al `frontend-developer`. Si
-  quieres que `PRODUCT.md` llegue también a las apps, déjalo en la raíz y añádelo a
-  `feature_list.json → sync.files`.
-
-- **App `back` (API Node):** framework a elección (**NestJS**, Express o Fastify).
-  **Instala:** el framework + TypeScript + ESLint + runner (**Jest** si NestJS, Vitest
-  si Express/Fastify); **Prisma** como ORM (`prisma` + `@prisma/client`, `prisma init`);
-  cliente/CLI de Supabase si aplica.
-  **`verify`:** `check:harness` + `verify-code.mjs` → `typecheck` + `lint` + `test`
-  (`jest` con NestJS, `vitest run` con Express/Fastify — ajústalo en el `package.json`).
-  Skills que usa: `nodejs-backend-patterns` — patrones **generales** de backend Node
-  (capas, DI, errores, validación, rate limiting, caching, API design); sus ejemplos
-  usan Express/Fastify pero **también sirve con NestJS**. Más `prisma-*`, `supabase-*`
-  y `ai-sdk` si hay IA (+ `migrate-ai-sdk-v6-to-v7` para migrar código de AI SDK v6).
-
-- **¿Añadir OTRA app?** (mobile/, workers/, admin/…): es otro repo. Regístrala en
-  `feature_list.json → apps` con `path`, `repo`, `domains`, `verify`, `agents` y
-  `skills`; como `template` usa el molde que más se parezca (lo más fácil: el de una app
-  existente) y adapta después. Añade su carpeta al `.gitignore` de la raíz, créala con
-  `pnpm apps:crear` y corre `pnpm sync:apps`. Su `verify` debe **saltarse a sí mismo**
-  (aviso + exit 0) mientras la app no esté instalada: la raíz no lo comprueba por ella.
-  Las apps Node usan `scripts/verify-code.mjs`; una app que no sea Node implementa lo
-  mismo con su propio stack. El desacoplamiento es la regla: nada en la raíz debe asumir
-  qué apps existen ni con qué están hechas.
+**Pendientes del arranque:**
+- Proteger `main` y `develop` en `Arete.AI_v2_landing` (GitHub → Settings → Branches).
+- Revisar los puntos «(inferido)» / «(pendiente)» de `front/PRODUCT.md`.
+- ai-elements no se instaló (su CLI anuncia deprecación hacia el registry de shadcn);
+  revisar la skill `ai-elements` de la raíz cuando llegue la feature de la demo.
+- `--muted` (variable CSS) sigue siendo el texto secundario de marca; solo las clases
+  siguen la convención de shadcn (`bg-muted` = surface-raised, `text-muted-foreground`).
+- **Añadir otra app** (p. ej. una API): regístrala en `feature_list.json → apps`, añade su
+  carpeta al `.gitignore`, `pnpm apps:crear --dry-run` → OK del humano → `pnpm apps:crear`,
+  y `pnpm sync:apps`. Las variantes por app de la plantilla están en
+  `AdrianSimei/sdd-template` (AGENTS.md §0.1).
 
 ### 0.2 — Notas de versión del stack
 
