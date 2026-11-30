@@ -19,11 +19,12 @@ construye en este proyecto: aquí solo vive el sitio público del estudio.
 
 | App | Carpeta | Repo | Stack | Responsabilidad |
 |-----|---------|------|-------|-----------------|
-| front | `front/` | `AdrianSimei/Arete.AI_v2_landing` | Next.js + TS + Tailwind v4 + shadcn/ui + GSAP + next-intl + AI SDK | Sitio del estudio: contenido de marketing (ES/EN), formulario de waitlist/contacto y demo de agente con IA |
+| front | `front/` | `AdrianSimei/Arete.AI_v2_landing` | Next.js + TS + Tailwind v4 + shadcn/ui + GSAP + next-intl + Vercel AI SDK + Supabase (solo servidor) | Sitio del estudio: landing (ES/EN) que cuenta qué hace el estudio y qué lo distingue, sección de productos, formulario de contacto y chat de IA emergente |
 
 Hoy el sistema tiene **una sola app**. No hay backend propio: lo que necesita servidor
-(enviar el formulario, llamar al modelo de IA) corre en el servidor de Next.js
-(Route Handlers / Server Actions). Si un día hace falta una API propia, se registra como
+(guardar el formulario, llamar al modelo de IA) corre en el servidor de Next.js
+(Route Handlers / Server Actions). Los datos que envía el visitante se guardan en una base
+de datos de **Supabase**, a la que solo accede ese servidor. El sitio no tiene login. Si un día hace falta una API propia, se registra como
 app nueva (`feature_list.json → apps`) y esta sección define el contrato.
 
 ## Fuente de diseño
@@ -36,14 +37,30 @@ app nueva (`feature_list.json → apps`) y esta sección define el contrato.
 - Los componentes del export (`bundle.js`, React 18 global) **no** se usan en runtime:
   se reimplementan con shadcn/ui + Radix siguiendo cada `components/<X>/README.md`.
 
+## Contenido del sitio
+
+- La landing **cuenta qué hace el estudio y qué lo distingue** (agentes de IA, la ventaja
+  de contexto, trabajo en producción). No es una vitrina de proyectos.
+- **Sección de productos:** Arete Palestra es el único real; se presenta con el contenido
+  de su primera versión (descripción y lema en `front/design-system/README.md`, logos y
+  banners `arete-palestra-*` en `front/design-system/assets/`). Mientras se construye, la
+  sección puede llevar productos de ejemplo, **marcados como ejemplo en el código**, que se
+  sustituyen por los reales antes de publicar.
+- La acción principal es el **formulario de contacto**; «Agenda una llamada» lleva a él.
+
 ## Integraciones de servidor (dentro de front)
 
-- **Formulario (waitlist/contacto):** Server Action o Route Handler; valida con Zod en
-  el servidor. Destino de los datos: **pendiente** (se decide en la feature del formulario:
-  servicio de email, base de datos…). Nunca se expone una credencial al cliente.
-- **Demo de IA:** Route Handler con Vercel AI SDK; la clave del proveedor solo en el
-  servidor (`.env`, nunca `NEXT_PUBLIC_*`). Límite de uso y de longitud de entrada para
-  no exponer costo abierto.
+- **Formulario de contacto → Supabase:** Server Action que valida con Zod en el servidor
+  e inserta con `@supabase/supabase-js` usando la **clave secreta de Supabase, solo de
+  servidor** (`.env`, nunca `NEXT_PUBLIC_*`). La tabla tiene **RLS activado y ninguna
+  política para `anon` ni `authenticated`**: desde el navegador nadie la lee ni escribe.
+  Protección contra spam y límite de envíos en el servidor. Esquema y migraciones
+  versionadas en el repo del front (`supabase/migrations/`).
+- **Chat de IA (ventana emergente a un costado):** Route Handler con Vercel AI SDK
+  (proveedor configurado: `@ai-sdk/anthropic`); la clave del proveedor solo en el
+  servidor. Responde sobre el estudio, ayuda a ver si el caso encaja y a **agendar una
+  llamada** (cómo agenda: **pendiente**; si guarda datos, usa el mismo camino de servidor
+  hacia Supabase). Límite de uso y de longitud de entrada para no exponer costo abierto.
 - **Errores:** las rutas de servidor responden status HTTP + cuerpo `{ code, message }`;
   el cliente muestra un mensaje que dice qué hacer (regla de contenido de la marca).
 
@@ -55,8 +72,8 @@ Visitante
   ▼
 front (Next.js, /es · /en)
   ├─ páginas de contenido ── render en servidor (RSC), sin datos de dominio
-  ├─ formulario ─────────── Server Action → Zod → destino pendiente
-  └─ demo de IA ─────────── Route Handler → AI SDK → proveedor del modelo (stream)
+  ├─ formulario ─────────── Server Action → Zod → Supabase (clave de servidor, RLS)
+  └─ chat emergente ─────── Route Handler → AI SDK → proveedor del modelo (stream)
 ```
 
 ## Qué NO hacer (nivel sistema)
@@ -65,5 +82,7 @@ front (Next.js, /es · /en)
 - No usar `bundle.js` del sistema de diseño en runtime ni colores/tamaños fuera de los
   tokens.
 - No llamar al proveedor de IA ni a servicios con credenciales desde el cliente.
+- No leer ni escribir Supabase desde el navegador, ni crear tablas sin RLS.
+- No presentar productos de ejemplo como reales ni inventar clientes, casos o cifras.
 - No acoplar con otros repos por imports o paquetes compartidos improvisados. Si surge la
   necesidad real de compartir tipos o diseño, se decide explícitamente con el humano.

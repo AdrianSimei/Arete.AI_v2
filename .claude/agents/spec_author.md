@@ -82,4 +82,6 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 - **El front es el sitio del estudio Arete.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
 - **Fuente de diseño:** `front/PRODUCT.md` y `front/DESIGN.md` (resumen del sistema de diseño en `front/design-system/`). Toda feature de UI se especifica y valida contra ellos. Los criterios EARS de UI citan los tokens y componentes del sistema, no valores sueltos.
 - **i18n:** cada texto visible nuevo se especifica en ES y EN.
+- **Productos:** Arete Palestra es el único real (contenido v1 en `front/design-system/`); los productos de ejemplo se especifican marcados como relleno, nunca como clientes o productos reales.
+- **Supabase** solo desde el servidor del front; cada tabla nueva con RLS y sin políticas para `anon` ni `authenticated`.
 - **Contenido:** de tú, frases cortas, botones que empiezan con verbo, errores que dicen qué hacer, sin emojis ni signos de exclamación.

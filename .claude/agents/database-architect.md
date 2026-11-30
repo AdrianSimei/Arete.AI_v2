@@ -136,4 +136,7 @@ en requisitos y diseño, y que luego implementa un `backend-developer`.
 Reglas propias de este proyecto para este agente. Si chocan con algo de arriba, **mandan
 estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas propias.
 
-Ninguna.
+- **Supabase en este proyecto** solo guarda lo que envía el visitante del sitio (formulario de contacto, chat que agenda). No hay login ni usuarios.
+- Cada tabla: RLS activado y **ninguna política para `anon` ni `authenticated`**; solo escribe el servidor del front con la clave secreta.
+- Guarda lo mínimo que hace falta para responder al visitante; nada de datos sensibles que no se pidan.
+- Esquema y migraciones versionadas en el repo del front (`supabase/migrations/`); nada se cambia a mano en el panel.

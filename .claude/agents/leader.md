@@ -402,3 +402,4 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 - **El front es el sitio del estudio Arete.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
 - **Fuente de diseño:** `front/PRODUCT.md` y `front/DESIGN.md` (resumen del sistema de diseño en `front/design-system/`). Toda feature de UI se especifica y valida contra ellos. Inclúyelos siempre al despachar `frontend-developer`, `spec_author` y `code-reviewer`.
 - **i18n:** todo texto visible existe en ES (por defecto) y EN vía `next-intl`; ningún spec de UI se aprueba sin ambos idiomas.
+- **Datos:** una feature que guarda lo que envía el visitante (formulario de contacto, chat que agenda) lleva `domain:supabase`: despacha `database-architect` para esquema y RLS antes del spec, y nombra `supabase` y `supabase-postgres-best-practices` al worker.

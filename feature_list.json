@@ -7,7 +7,8 @@
       "stack": "Next.js + TypeScript",
       "domains": [
         "ui",
-        "ia"
+        "ia",
+        "supabase"
       ],
       "verify": "node scripts/verify-code.mjs",
       "note": "Vive en su PROPIO repo, creado desde la plantilla sdd-template-front (`pnpm apps:crear`) o descargado con `pnpm apps:clone`. Funciona sola: lleva copia de lo común (sus agentes y skills, docs/sistema/, scripts del arnés) que mantiene `pnpm sync:apps`. Este verify (el que corre la raíz) es solo código; el check-harness de la app lo corre ella misma.",
@@ -18,7 +19,8 @@
         "spec_author",
         "code-reviewer",
         "frontend-developer",
-        "prompt-engineer"
+        "prompt-engineer",
+        "database-architect"
       ],
       "skills": [
         "ai-elements",
@@ -38,6 +40,8 @@
         "next-dev-loop",
         "senior-architect",
         "shadcn",
+        "supabase",
+        "supabase-postgres-best-practices",
         "vercel-react-best-practices"
       ]
     }

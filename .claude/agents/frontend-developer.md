@@ -273,4 +273,6 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 - **Movimiento (GSAP):** solo `opacity`, `transform` y colores, con los tokens `duration-*` y `ease-*`; nada rebota ni entra desde fuera de pantalla; salir es más rápido que entrar. Respeta `prefers-reduced-motion` (sin entradas animadas). Usa `useGSAP` con limpieza.
 - **Responsive y accesibilidad:** mobile first con los breakpoints del sistema (480/768/1024/1280, `container-max` 1200 px); áreas táctiles ≥ 40 px en celular; foco visible de 2 px en `focus-ring` con 2 px de separación; estados nunca solo con color.
 - **i18n:** ningún texto visible hardcodeado; todo pasa por `next-intl` con ES (por defecto) y EN.
+- **Supabase solo en el servidor:** Server Actions / Route Handlers con la clave secreta (sin prefijo `NEXT_PUBLIC_`); nunca un cliente de Supabase en el navegador. Valida con Zod antes de insertar.
+- **Productos de ejemplo:** marcados como ejemplo en el código (p. ej. `placeholder: true` en sus datos) para que no se publiquen por error.
 - **Contenido:** de tú, frases cortas, botones que empiezan con verbo, errores que dicen qué hacer, sin emojis ni signos de exclamación.

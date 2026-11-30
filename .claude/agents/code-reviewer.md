@@ -222,5 +222,5 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 
 - **El front es el sitio del estudio Arete.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
 - **Revisa la UI contra `front/DESIGN.md` y `front/PRODUCT.md`:** cualquier color, tamaño, radio, sombra o duración fuera de los tokens es un hallazgo; también el uso de `bundle.js` en runtime.
-- **Bloquea el cierre si:** hay texto visible sin traducción ES/EN, falta foco visible o etiqueta accesible, una animación ignora `prefers-reduced-motion`, o una credencial (IA, formulario) llega al cliente.
+- **Bloquea el cierre si:** hay texto visible sin traducción ES/EN, falta foco visible o etiqueta accesible, una animación ignora `prefers-reduced-motion`, una credencial (IA, Supabase) llega al cliente, el navegador lee o escribe Supabase, una tabla nueva no tiene RLS, o un producto de ejemplo no está marcado como tal.
 - Verifica las reglas de contenido: de tú, botones con verbo, errores que dicen qué hacer, sin emojis ni signos de exclamación.

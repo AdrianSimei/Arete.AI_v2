@@ -30,20 +30,20 @@ aparte y **no** se construyen aquí. Visión de sistema: `docs/architecture.md`.
 |---|---|
 | Repo raíz | `AdrianSimei/Arete.AI_v2` (público) — solo `main`, commits directos |
 | Apps | **una**: `front/` → `AdrianSimei/Arete.AI_v2_landing` (privado), ramas `main` + `develop`, molde `sdd-template-front` |
-| Stack de `front` | Next.js (App Router) + TS · Tailwind v4 + shadcn/ui · GSAP + `@gsap/react` · next-intl (ES por defecto + EN; `/` detecta el idioma del navegador) · Vercel AI SDK + `@ai-sdk/anthropic` · Zod · Phosphor (Light) · Poppins · ESLint 9 · Vitest + Testing Library · Playwright |
-| Alcance de `front` | contenido de marketing · formulario waitlist/contacto (destino pendiente) · demo de agente con IA. Sin login ni backend propio. |
+| Stack de `front` | Next.js (App Router) + TS · Tailwind v4 + shadcn/ui · GSAP + `@gsap/react` · next-intl (ES por defecto + EN; `/` detecta el idioma del navegador) · Vercel AI SDK + `@ai-sdk/anthropic` · Supabase (solo servidor; `@supabase/supabase-js` se instala con la feature del formulario) · Zod · Phosphor (Light) · Poppins · ESLint 9 · Vitest + Testing Library · Playwright |
+| Alcance de `front` | landing que cuenta qué hace el estudio · sección de productos (Palestra v1 + ejemplos marcados) · formulario de contacto → Supabase · chat de IA emergente que también agenda. Sin login ni backend propio. |
 | Diseño | Sistema de diseño de Arete.AI copiado en `front/design-system/`; `front/PRODUCT.md` + `front/DESIGN.md` son el contexto de diseño que el leader pasa a `frontend-developer`. `tokens.css` es la única fuente de tokens. |
 | Tracker | GitHub Projects, adapter `github`. Tablero **«Arete.AI_v2»** = https://github.com/users/AdrianSimei/projects/6 (privado, vinculado a `Arete.AI_v2_landing`) |
 | IDs del tablero | projectId `PVT_kwHOCAPZO84Bt2O4` · Status fieldId `PVTSSF_lAHOCAPZO84Bt2O4zhr9kOs` · Backlog `5459d306` · Spec Ready `311c0680` · In Progress `53462c62` · In review `3599efe9` · Done `c18a35b3` · Blocked `67ed0e2f` |
-| Labels en `Arete.AI_v2_landing` | `complexity:trivial/baja/media/compleja` · `domain:ui` · `domain:ia` · `sdd:false` |
-| Agentes | `leader`, `spec_author`, `code-reviewer`, `frontend-developer`, `prompt-engineer` (los de back siguen en la raíz, sin app que los use). Cada uno lleva sus reglas de proyecto al final. |
+| Labels en `Arete.AI_v2_landing` | `complexity:trivial/baja/media/compleja` · `domain:ui` · `domain:ia` · `domain:supabase` · `sdd:false` |
+| Agentes | `leader`, `spec_author`, `code-reviewer`, `frontend-developer`, `prompt-engineer`, `database-architect` (`backend-architect` y `backend-developer` siguen en la raíz, sin app que los use). Cada uno lleva sus reglas de proyecto al final. |
 | Skills | las de `feature_list.json → apps.front.skills`, como copias reales (`skills-lock.json`) |
 
 **Pendientes del arranque:**
 - Proteger `main` y `develop` en `Arete.AI_v2_landing` (GitHub → Settings → Branches).
-- Revisar los puntos «(inferido)» / «(pendiente)» de `front/PRODUCT.md`.
+- Quedan abiertos en `front/PRODUCT.md`: lema en inglés en ambos idiomas (inferido), métricas de éxito, resto de productos, a dónde enlaza Palestra y cómo agenda el chat.
 - ai-elements no se instaló (su CLI anuncia deprecación hacia el registry de shadcn);
-  revisar la skill `ai-elements` de la raíz cuando llegue la feature de la demo.
+  revisar la skill `ai-elements` de la raíz cuando llegue la feature del chat.
 - `--muted` (variable CSS) sigue siendo el texto secundario de marca; solo las clases
   siguen la convención de shadcn (`bg-muted` = surface-raised, `text-muted-foreground`).
 - **Añadir otra app** (p. ej. una API): regístrala en `feature_list.json → apps`, añade su
@@ -55,9 +55,9 @@ aparte y **no** se construyen aquí. Visión de sistema: `docs/architecture.md`.
 
 - **Next.js 16 eliminó `next lint`.** El lint usa `eslint .` (flat config
   `eslint.config.mjs` con `eslint-config-next`). No uses `next lint`.
-- **Auth = Patrón A** (ver `docs/architecture.md`): el front usa `@supabase/ssr` solo
-  para login/sesión y envía el JWT a la API; los datos de dominio siempre pasan por el
-  backend, nunca por tablas de Supabase desde el front.
+- **Sin auth; Supabase solo desde el servidor** (ver `docs/architecture.md`): el sitio
+  no tiene login. El servidor de Next guarda lo que envía el visitante con la clave
+  secreta; el navegador nunca toca Supabase y cada tabla lleva RLS sin políticas públicas.
 - **Node 24+** (`engines.node >=24`, `.nvmrc` = `24`) es la versión de referencia del
   arnés. Ya no la impone Impeccable: desde la 4.x usa un binario autónomo que no necesita
   Node y que se descarga en el primer uso a `~/.impeccable/` (fuera del repo: no va al
