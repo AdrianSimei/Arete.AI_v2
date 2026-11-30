@@ -1,0 +1,64 @@
+name: Feature (SDD)
+description: Nueva feature para el flujo SDD. Formato completo en docs/tracker.md.
+title: "<slug> — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Título:** `<slug> — <qué pasa, en una línea>`. El `<slug>` (kebab-case) será el
+        nombre de la feature: su carpeta de spec y su rama.
+
+        **Después de crearlo**, añade los labels `complexity:<nivel>`, `domain:<dominio>` y
+        `name:<slug>` (el formulario no puede ponerlos), o deja que lo haga el leader al
+        tomar la card.
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: >-
+        Qué pasa hoy y por qué importa. Aquí van también alternativas, decisiones
+        abiertas y notas: nada de esta sección se convierte en requisito.
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Qué se quiere
+      description: El resultado esperado.
+    validations:
+      required: false
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: >-
+        Una viñeta por criterio verificable. SOLO esta sección se convierte en
+        requisitos del spec (cada viñeta = un requisito con su test).
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: dropdown
+    id: complejidad
+    attributes:
+      label: Complejidad (para el label complexity:*)
+      options:
+        - trivial
+        - baja
+        - media
+        - compleja
+    validations:
+      required: true
+  - type: dropdown
+    id: dominios
+    attributes:
+      label: Dominios (para los labels domain:*)
+      multiple: true
+      options:
+        - ui
+        - api
+        - ia
+        - supabase
+        - prisma
+    validations:
+      required: true

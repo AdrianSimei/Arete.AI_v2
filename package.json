@@ -1,0 +1,20 @@
+{
+  "name": "sdd-template",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Arnés de Spec Driven Development multi-app: la raíz orquesta apps que viven cada una en su propio repo (front/, back/, …) y les copia lo común.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check:harness": "node scripts/check-harness.mjs",
+    "test:harness": "node --test --test-reporter=dot \"scripts/**/*.test.mjs\"",
+    "verify": "pnpm test:harness && pnpm check:harness && node scripts/verify-apps.mjs",
+    "verify:all": "pnpm test:harness && pnpm check:harness && node scripts/verify-apps.mjs --all",
+    "verify:front": "node scripts/verify-apps.mjs front",
+    "verify:back": "node scripts/verify-apps.mjs back",
+    "sync:apps": "node scripts/sync-apps.mjs",
+    "apps:clone": "node scripts/clone-apps.mjs",
+    "apps:crear": "node scripts/create-apps.mjs"
+  }
+}

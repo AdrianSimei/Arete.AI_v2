@@ -1,0 +1,151 @@
+{
+  "project": "{{PROJECT_NAME}}",
+  "description": "{{PROJECT_DESCRIPTION}}",
+  "apps": {
+    "front": {
+      "path": "front",
+      "stack": "Next.js + TypeScript",
+      "domains": [
+        "ui",
+        "ia"
+      ],
+      "verify": "node scripts/verify-code.mjs",
+      "note": "Vive en su PROPIO repo, creado desde la plantilla sdd-template-front (`pnpm apps:crear`) o descargado con `pnpm apps:clone`. Funciona sola: lleva copia de lo común (sus agentes y skills, docs/sistema/, scripts del arnés) que mantiene `pnpm sync:apps`. Este verify (el que corre la raíz) es solo código; el check-harness de la app lo corre ella misma.",
+      "repo": "{{GITHUB_OWNER}}/{{FRONT_REPO}}",
+      "template": "AdrianSimei/sdd-template-front",
+      "agents": [
+        "leader",
+        "spec_author",
+        "code-reviewer",
+        "frontend-developer",
+        "prompt-engineer"
+      ],
+      "skills": [
+        "ai-elements",
+        "ai-sdk",
+        "frontend-design",
+        "gsap-core",
+        "gsap-performance",
+        "gsap-plugins",
+        "gsap-react",
+        "gsap-scrolltrigger",
+        "gsap-timeline",
+        "gsap-utils",
+        "impeccable",
+        "migrate-ai-sdk-v6-to-v7",
+        "next-cache-components-adoption",
+        "next-cache-components-optimizer",
+        "next-dev-loop",
+        "senior-architect",
+        "shadcn",
+        "vercel-react-best-practices"
+      ]
+    },
+    "back": {
+      "path": "back",
+      "stack": "API Node (NestJS/Express/Fastify) + TypeScript",
+      "domains": [
+        "api",
+        "ia",
+        "supabase",
+        "prisma"
+      ],
+      "verify": "node scripts/verify-code.mjs",
+      "note": "Igual de autónoma que front, desde sdd-template-back. Para añadir OTRA app (mobile/, workers/): crea su repo con la estructura de una existente, regístrala aquí (path, repo, domains, verify, agents, skills) y corre `pnpm sync:apps`.",
+      "repo": "{{GITHUB_OWNER}}/{{BACK_REPO}}",
+      "template": "AdrianSimei/sdd-template-back",
+      "agents": [
+        "leader",
+        "spec_author",
+        "code-reviewer",
+        "backend-developer",
+        "backend-architect",
+        "database-architect",
+        "prompt-engineer"
+      ],
+      "skills": [
+        "ai-sdk",
+        "migrate-ai-sdk-v6-to-v7",
+        "nodejs-backend-patterns",
+        "prisma-cli",
+        "prisma-client-api",
+        "prisma-compute",
+        "prisma-database-setup",
+        "prisma-driver-adapter-implementation",
+        "prisma-postgres",
+        "prisma-postgres-setup",
+        "senior-architect",
+        "supabase",
+        "supabase-postgres-best-practices"
+      ]
+    }
+  },
+  "sync": {
+    "_nota": "Fuente única = esta raíz. `pnpm sync:apps` copia a cada app estos archivos + sus agentes y skills (apps.<app>.agents/skills) + un skills-lock.json filtrado; `pnpm verify` falla si alguna copia difiere. En las apps, .claude/agents/, .claude/skills/ y docs/sistema/ los gestiona el sync, y los destinos de `files` tampoco se editan allí. Si el proyecto crea un PRODUCT.md común, añádelo a `files`. Ver scripts/sync-apps.mjs.",
+    "files": {
+      "CHECKPOINTS.md": "CHECKPOINTS.md",
+      "docs/architecture.md": "docs/sistema/architecture.md",
+      "docs/conventions.md": "docs/sistema/conventions.md",
+      "docs/specs.md": "docs/sistema/specs.md",
+      "docs/verification.md": "docs/sistema/verification.md",
+      "docs/git-flow.md": "docs/sistema/git-flow.md",
+      "docs/tracker.md": "docs/sistema/tracker.md",
+      ".github/ISSUE_TEMPLATE/feature.yml": ".github/ISSUE_TEMPLATE/feature.yml",
+      "scripts/app/check-harness.mjs": "scripts/check-harness.mjs",
+      "scripts/app/verify-code.mjs": "scripts/verify-code.mjs",
+      "scripts/app/tracker/index.mjs": "scripts/tracker/index.mjs",
+      "scripts/app/tracker/github.mjs": "scripts/tracker/github.mjs",
+      "scripts/app/tracker/azure-devops.mjs": "scripts/tracker/azure-devops.mjs"
+    },
+    "contracts": [
+      {
+        "from": "back/openapi.json",
+        "to": "front/contract/openapi.json",
+        "_nota": "Contrato de la API (OpenAPI): lo genera el back y el front guarda su copia para generar tipos aunque se clone solo. Mientras el back no lo genere, el sync lo ignora. Quita esta línea si el proyecto no usa contrato."
+      }
+    ]
+  },
+  "tracker": {
+    "adapter": "github",
+    "note": "La raíz ORQUESTA: scripts/tracker/index.mjs delega en <app>/scripts/tracker/index.mjs. La config concreta (owner/projectNumber/repo) vive en el feature_list.json de CADA app, que filtra por su repo — así no hay colisión de ids entre repos. Uso: pull [app|--all] · push <app> <id|name> <estado>."
+  },
+  "rules": {
+    "one_feature_in_progress_per_app": true,
+    "_concurrencia": "Una feature a la vez POR APP (cada app se auto-limita vía su check-harness). Varias apps PUEDEN avanzar en paralelo: UI en front + bug en back, o las dos mitades de una misma feature con el contrato ya congelado en el spec. El root delega y NO impone tope global.",
+    "_backlog": "El backlog y los specs viven en cada app (<app>/feature_list.json, <app>/specs/). Este archivo es el REGISTRO de apps + config del tracker; no lleva features.",
+    "require_tests_to_close": true,
+    "require_approved_spec_to_implement": true,
+    "valid_status": [
+      "pending",
+      "spec_ready",
+      "in_progress",
+      "in_review",
+      "done",
+      "blocked"
+    ],
+    "valid_complexity": [
+      "trivial",
+      "baja",
+      "media",
+      "compleja"
+    ],
+    "sdd_required_when": "feature has \"sdd\": true"
+  },
+  "_feature_schema": {
+    "_nota": "Referencia del schema de una feature. En este arnés las features NO viven aquí (la raíz solo registra las apps): viven en el feature_list.json de cada app. Este bloque documenta su forma.",
+    "id": "int (número del issue en el repo de la app)",
+    "name": "kebab-case; coincide con la carpeta <app>/specs/<name>/ y la rama feature/<id>-<name>",
+    "title": "título corto legible",
+    "description": "qué debe hacer la feature",
+    "complexity": "trivial | baja | media | compleja  (trivial y baja embeben el diseño en requirements.md; media/compleja llevan design.md)",
+    "domains": [
+      "ui | api | ia | supabase | prisma | …  — determina QUÉ APPS participan (apps cuyo \"domains\" interseca) y qué skills condicionales se activan"
+    ],
+    "sdd": "true = pasa por el pipeline SDD; false = fix pequeño o absorbido en otra feature (sin spec propio)",
+    "status": "pending | spec_ready | in_progress | in_review | done | blocked",
+    "acceptance": [
+      "criterios en lenguaje natural; el spec_author los convierte en EARS"
+    ]
+  },
+  "features": []
+}

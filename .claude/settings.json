@@ -1,0 +1,26 @@
+{
+  "$comment": "Hooks del arnés SDD. El harness los ejecuta (no el agente), así que no se pueden saltar. El Stop corre pnpm verify (raíz): invariantes del arnés + verify de las apps implicadas por la feature en curso. Funciona desde el minuto cero: las apps sin instalar se saltan con WARN.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pnpm verify",
+            "description": "Antes de cerrar la sesión, valida el arnés y corre el verify de las apps implicadas."
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/check-harness.mjs)",
+      "Bash(node scripts/verify-apps.mjs*)",
+      "Bash(pnpm check:harness)",
+      "Bash(pnpm verify*)",
+      "Bash(pnpm install*)",
+      "Bash(pnpm test*)"
+    ]
+  }
+}

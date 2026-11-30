@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Tests / cobertura
+coverage/
+playwright-report/
+test-results/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Sistema / editor
+.DS_Store
+*.log
+*.tmp
+
+# Skills instaladas por herramientas (usamos copias reales en .claude/skills/)
+.agents/
+
+# Apps: cada una es su PROPIO repo, descargado dentro de esta carpeta. El git de la raíz
+# NUNCA debe registrarlas: si lo hiciera, un cambio de rama aquí borraría archivos de
+# esos repos (ver scripts/git-raiz.mjs; `pnpm verify` falla si ocurre).
+/front/
+/back/
