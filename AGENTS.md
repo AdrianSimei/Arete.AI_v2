@@ -22,7 +22,7 @@
 > preparación de la plantilla. **En otra máquina:** `git clone` de este repo y
 > `pnpm apps:clone` para descargar las apps dentro; no hay que repetir el arranque.
 
-**Arete.AI_v2: el sitio del estudio Arete.AI (marca padre).** Arete.AI construye agentes
+**Arete.AI_v2: el sitio del estudio Areté.AI (marca padre).** Areté.AI construye agentes
 de IA para empresas; sus productos (Arete Palestra y los que vengan) viven en repos
 aparte y **no** se construyen aquí. Visión de sistema: `docs/architecture.md`.
 
@@ -32,7 +32,7 @@ aparte y **no** se construyen aquí. Visión de sistema: `docs/architecture.md`.
 | Apps | **una**: `front/` → `AdrianSimei/Arete.AI_v2_landing` (privado), ramas `main` + `develop`, molde `sdd-template-front` |
 | Stack de `front` | Next.js (App Router) + TS · Tailwind v4 + shadcn/ui · GSAP + `@gsap/react` · next-intl (ES por defecto + EN; `/` detecta el idioma del navegador) · Vercel AI SDK + `@ai-sdk/anthropic` · Supabase (solo servidor; `@supabase/supabase-js` se instala con la feature del formulario) · Zod · Phosphor (Light) · Poppins · ESLint 9 · Vitest + Testing Library · Playwright |
 | Alcance de `front` | landing que cuenta qué hace el estudio · sección de productos (Palestra v1 + ejemplos marcados) · formulario de contacto → Supabase · chat de IA emergente que también agenda. Sin login ni backend propio. |
-| Diseño | Sistema de diseño de Arete.AI copiado en `front/design-system/`; `front/PRODUCT.md` + `front/DESIGN.md` son el contexto de diseño que el leader pasa a `frontend-developer`. `tokens.css` es la única fuente de tokens. |
+| Diseño | Sistema de diseño de Areté.AI copiado en `front/design-system/`; `front/PRODUCT.md` + `front/DESIGN.md` son el contexto de diseño que el leader pasa a `frontend-developer`. `tokens.css` es la única fuente de tokens. |
 | Tracker | GitHub Projects, adapter `github`. Tablero **«Arete.AI_v2»** = https://github.com/users/AdrianSimei/projects/6 (privado, vinculado a `Arete.AI_v2_landing`) |
 | IDs del tablero | projectId `PVT_kwHOCAPZO84Bt2O4` · Status fieldId `PVTSSF_lAHOCAPZO84Bt2O4zhr9kOs` · Backlog `5459d306` · Spec Ready `311c0680` · In Progress `53462c62` · In review `3599efe9` · Done `c18a35b3` · Blocked `67ed0e2f` |
 | Labels en `Arete.AI_v2_landing` | `complexity:trivial/baja/media/compleja` · `domain:ui` · `domain:ia` · `domain:supabase` · `sdd:false` |

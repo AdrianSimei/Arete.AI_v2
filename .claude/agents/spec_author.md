@@ -79,7 +79,7 @@ Nunca devuelvas el contenido del spec en chat — vive en disco.
 Reglas propias de este proyecto para este agente. Si chocan con algo de arriba, **mandan
 estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas propias.
 
-- **El front es el sitio del estudio Arete.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
+- **El front es el sitio del estudio Areté.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
 - **Fuente de diseño:** `front/PRODUCT.md` y `front/DESIGN.md` (resumen del sistema de diseño en `front/design-system/`). Toda feature de UI se especifica y valida contra ellos. Los criterios EARS de UI citan los tokens y componentes del sistema, no valores sueltos.
 - **i18n:** cada texto visible nuevo se especifica en ES y EN.
 - **Productos:** Arete Palestra es el único real (contenido v1 en `front/design-system/`); los productos de ejemplo se especifican marcados como relleno, nunca como clientes o productos reales.

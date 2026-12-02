@@ -5,12 +5,12 @@
 > El `code-reviewer` evalúa contra ambos niveles. **Si no está aquí, no es un requisito.**
 
 **Proyecto:** Arete.AI_v2
-**Descripción:** Sitio del estudio Arete.AI (marca padre): agentes de IA para empresas.
+**Descripción:** Sitio del estudio Areté.AI (marca padre): agentes de IA para empresas.
 Los productos (Arete Palestra y los que vengan) viven en repos aparte.
 
-## Qué es Arete.AI
+## Qué es Areté.AI
 
-Arete.AI es **la marca padre: un estudio** que construye sistemas multiagente para
+Areté.AI es **la marca padre: un estudio** que construye sistemas multiagente para
 empresas (legal y fiscal, salud, deporte…) y los lleva a producción. Cada producto
 propio se llama «Arete + una palabra» (el primero es **Arete Palestra**) y **no** se
 construye en este proyecto: aquí solo vive el sitio público del estudio.
@@ -29,7 +29,7 @@ app nueva (`feature_list.json → apps`) y esta sección define el contrato.
 
 ## Fuente de diseño
 
-- El sistema de diseño de Arete.AI vive en `front/design-system/` (copia íntegra del
+- El sistema de diseño de Areté.AI vive en `front/design-system/` (copia íntegra del
   export original, solo referencia) y se resume en **`front/PRODUCT.md`** y
   **`front/DESIGN.md`**. Toda UI se valida contra ellos.
 - Los tokens (`tokens.css`) son la **única** fuente de color, tipografía, espaciado,

@@ -265,7 +265,7 @@ Always prioritize user experience, maintain code quality, and ensure accessibili
 Reglas propias de este proyecto para este agente. Si chocan con algo de arriba, **mandan
 estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas propias.
 
-- **El front es el sitio del estudio Arete.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
+- **El front es el sitio del estudio Areté.AI (marca padre).** Los productos (Arete Palestra y los que vengan) no se construyen en este proyecto; si una petición los toca, para y pregunta.
 - **Fuente de diseño:** `front/PRODUCT.md` y `front/DESIGN.md` (resumen del sistema de diseño en `front/design-system/`). Toda feature de UI se especifica y valida contra ellos.
 - **Solo tokens:** color, tipografía, espaciado, radio, sombra y movimiento salen del tema de Tailwind generado desde `tokens.css`. Cero colores o tamaños fijos. No uses `bundle.js` del sistema de diseño: reimplementa con shadcn/ui + Radix siguiendo `front/design-system/components/<X>/README.md`.
 - **Marca:** tema oscuro primero (`data-theme` en `<html>`), sin blanco puro (escala `gray`), texto sobre azul en `on-brand`, esquinas rectas (`radius-0`; radios pequeños solo en controles), bordes en vez de sombras en reposo.

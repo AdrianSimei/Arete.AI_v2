@@ -1,6 +1,6 @@
 {
   "project": "Arete.AI_v2",
-  "description": "Sitio del estudio Arete.AI (marca padre): agentes de IA para empresas. Los productos (Arete Palestra y los que vengan) viven en repos aparte.",
+  "description": "Sitio del estudio Areté.AI (marca padre): agentes de IA para empresas. Los productos (Arete Palestra y los que vengan) viven en repos aparte.",
   "apps": {
     "front": {
       "path": "front",
