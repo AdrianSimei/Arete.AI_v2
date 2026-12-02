@@ -25,6 +25,7 @@
       "skills": [
         "ai-elements",
         "ai-sdk",
+        "deploy-to-vercel",
         "frontend-design",
         "gsap-core",
         "gsap-performance",
