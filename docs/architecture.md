@@ -12,7 +12,7 @@ Los productos (Arete Palestra y los que vengan) viven en repos aparte.
 
 Areté.AI es **la marca padre: un estudio** que construye sistemas multiagente para
 empresas (legal y fiscal, salud, deporte…) y los lleva a producción. Cada producto
-propio se llama «Arete + una palabra» (el primero es **Arete Palestra**) y **no** se
+propio se llama «Arete + una palabra» (por ejemplo, **Arete Palestra**) y **no** se
 construye en este proyecto: aquí solo vive el sitio público del estudio.
 
 ## Apps del sistema
@@ -41,12 +41,15 @@ app nueva (`feature_list.json → apps`) y esta sección define el contrato.
 
 - La landing **cuenta qué hace el estudio y qué lo distingue** (agentes de IA, la ventaja
   de contexto, trabajo en producción). No es una vitrina de proyectos.
-- **Sección de productos:** Arete Palestra es el único real; se presenta con el contenido
+- **Sección de productos:** Arete Palestra es el producto real de la sección (los demás son
+  de relleno); se presenta sin etapa y sin decir que es el primero ni el único (decisiones
+  165A y 171A de front); se presenta con el contenido
   de su primera versión (descripción y lema en `front/design-system/README.md`, logos y
   banners `arete-palestra-*` en `front/design-system/assets/`). Mientras se construye, la
   sección puede llevar productos de ejemplo, **marcados como ejemplo en el código**, que se
   sustituyen por los reales antes de publicar.
-- La acción principal es el **formulario de contacto**; «Agenda una llamada» lleva a él.
+- La acción principal es el **formulario de contacto**; «Escríbenos» lleva a él
+  (decisión 136).
 
 ## Integraciones de servidor (dentro de front)
 
