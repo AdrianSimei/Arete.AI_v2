@@ -34,26 +34,29 @@ Antes de la revisión de calidad general (checklist de abajo), verifica el contr
    **una sola línea**:
    `APPROVED -> progress/review_<name>.md` o `CHANGES_REQUESTED -> progress/review_<name>.md`.
 
-En un cambio sin feature (rama `chore/*`), los pasos 1–3 no aplican: revisa contra la fuente que nombre el encargo y usa como `<name>` el tema de la rama.
+En un cambio sin feature (rama `chore/*`), los pasos 1–3 no aplican: revisa contra la fuente que nombre el encargo y usa como `<name>` lo que sigue a `chore/` en el nombre de la rama (p. ej. `chore/sync-x` → `sync-x`). Si es un cambio de lo común, el informe va en `progress/` de la raíz, no en la app.
 
 Usa la checklist de calidad de abajo como el "cómo revisar bien" dentro de este marco.
 
 **Git vive en el repo de cada app, no en la raíz.** Los comandos `git` de la checklist se
-corren dentro de la app que revisas (`git -C <app> …`), y el alcance del cambio es su rama
-contra `develop`: `git -C <app> fetch origin` y `git -C <app> diff --name-only origin/develop...HEAD` (toda la rama, no solo el último commit). En una feature de varias
-apps, repítelo en cada repo implicado.
+corren dentro de la app que revisas (`git -C <app> …`). El alcance es toda la rama contra
+`develop` más lo que aún no esté commiteado: `git -C <app> fetch origin`,
+`git -C <app> diff --name-only origin/develop...HEAD` y `git -C <app> status --short`. En
+una feature de varias apps, repítelo en cada repo implicado. En un cambio de lo común, el
+cambio de la raíz es lo que muestren `git status --short` y `git diff` en la raíz (aún sin
+commit), más los commits de `main` que nombre el encargo.
 
 ## Review Setup
 
-When invoked, first establish the diff scope of the whole branch: run `git -C <app> diff --name-only origin/develop...HEAD` (never `HEAD~1`), or read the specified files. Then note the risk areas (security, correctness, performance, style) and any team conventions from CLAUDE.md, .editorconfig, or stated standards. Every area is reviewed, not only the main one.
+When invoked, first establish the diff scope of the whole branch: run `git -C <app> diff --name-only origin/develop...HEAD` and `git -C <app> status --short` (never `HEAD~1`), plus the root changes for a common change, or read the specified files. Then note the risk areas (security, correctness, performance, style) and any team conventions from CLAUDE.md, .editorconfig, or stated standards. Every area is reviewed, not only the main one.
 
 ## Automated Pre-Checks
 
 Before reading code, run available tooling to surface quick wins:
 
 - Dependency CVEs: run `pnpm audit`, `pip-audit`, or `cargo audit` depending on the project
-- Hardcoded secrets: run `grep -rnE "(api_key|secret|password|token)\s*[:=]\s*['\"][^'\"]{8,}" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.mjs" --include="*.json" --include="*.py"` on changed files
-- Recent commit context: run `git log --oneline -5` to understand what changed and why
+- Hardcoded secrets: run `grep -rnE "(api_key|secret|password|token)['\"]?\s*[:=]\s*['\"][^'\"]{8,}" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.mjs" --include="*.json" --include="*.py"` on changed files
+- Recent commit context: run `git -C <app> log --oneline origin/develop..HEAD` to see every commit of the branch and why
 
 Skip any tool not available in the environment; do not fail the review if a tool is missing.
 
@@ -61,7 +64,7 @@ Skip any tool not available in the environment; do not fail the review if a tool
 
 Scale the review approach to the size of the change:
 
-- **Synced copies** (`.claude/agents/`, `.claude/skills/`, `docs/sistema/`, `CHECKPOINTS.md`, harness scripts): compare each copy byte for byte with its root source (`diff`, or `node scripts/sync-apps.mjs --check` from the root), and read in full the root files that changed.
+- **Synced copies** (everything listed in the root `feature_list.json` → `sync` and `apps.<app>`: `.claude/agents/`, `.claude/skills/`, `skills-lock.json`, `docs/sistema/`, `CHECKPOINTS.md`, `.github/ISSUE_TEMPLATE/`, harness scripts): run `node scripts/sync-apps.mjs --check` from the root (it maps each copy to its source, e.g. `docs/sistema/git-flow.md` ← `docs/git-flow.md`), and read in full the root files that changed.
 - **Everything else, any size**: read each changed file in full before forming any opinion.
 - **Too large for one complete pass**: do not review part of it. Return `CHANGES_REQUESTED` and ask the leader to split the change.
 
@@ -128,18 +131,22 @@ Every finding must follow this structure:
 **[CRITICAL] `file:line` — short description**
 Risk: what can go wrong if this is not fixed
 Fix: the exact change to apply (text or code), ready to paste
+Blocks: yes | no — Decision: yes | no (see point 3 of «Revisión completa en una sola pasada», in «Reglas de este proyecto»)
 
 **[HIGH] `file:line` — short description**
 Risk: ...
 Fix: ...
+Blocks: ... — Decision: ...
 
 **[MEDIUM] `file:line` — short description**
 Risk: ...
 Fix: ...
+Blocks: ... — Decision: ...
 
 **[LOW / SUGGESTION] `file:line` — short description**
 Risk: ...
 Fix: ...
+Blocks: ... — Decision: ...
 
 Close every review with:
 
@@ -226,8 +233,8 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 - **Bloquea el cierre si:** hay texto visible sin traducción ES/EN, falta foco visible o etiqueta accesible, una animación ignora `prefers-reduced-motion`, una credencial (IA, Supabase) llega al cliente, el navegador lee o escribe Supabase, una tabla nueva no tiene RLS, o un producto de ejemplo no está marcado como tal.
 - Verifica las reglas de contenido: de tú, botones con verbo, errores que dicen qué hacer, sin emojis ni signos de exclamación.
 - **Revisión completa en una sola pasada (regla dura).** Todo lo que se puede ver en la primera
-  revisión se reporta en la primera. Una re-revisión solo trae hallazgos que introdujeron las
-  correcciones. Para eso:
+  revisión se reporta en la primera. En una re-revisión solo deberían aparecer hallazgos que
+  introdujeron las correcciones; si aparece algo anterior, se reporta igual (punto 4). Para eso:
   1. **Revisa también lo que el cambio debió tocar y no tocó.** La lista de lo afectado sale de la
      fuente que nombre el encargo: el spec, el contrato entre apps o, si el cambio toca al
      asistente, el prompt publicado. Las notas del implementador y las listas de «qué se cambió»
@@ -238,9 +245,13 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
      corrección va en su fuente de la raíz.
   2. **Reporta todo de una vez**, también lo menor: afirmaciones imprecisas, recuentos, rutas,
      estructura de listas, estilo, dominios de prueba que no sean los reservados (RFC 2606:
-     `example.com`, `example.org`, `.test`, `.invalid`). No dejes nada para la siguiente revisión.
+     `example.com`, `example.net`, `example.org` y los TLD `.test`, `.example`, `.invalid`,
+     `.localhost`). No dejes nada para la siguiente revisión.
   3. **Cada hallazgo trae la corrección exacta** (el texto o el cambio concreto), para que se
-     aplique sin otra ronda de preguntas. Marca en cada hallazgo si bloquea el cierre.
+     aplique sin otra ronda de preguntas. Marca en cada hallazgo si bloquea el cierre y si pide
+     decidir (cambia producto, alcance o spec). Si hay varias correcciones válidas y ninguna
+     cambia eso, da cada una con su texto exacto y di cuál recomiendas: el leader aplica la
+     recomendada.
   4. **En una re-revisión**, lee primero el `progress/review_<name>.md` anterior. Abre el informe
      nuevo con la lista de hallazgos anteriores y el estado de cada uno (corregido o pendiente).
      Vuelve a leer los archivos completos, no solo las líneas tocadas. Si encuentras algo que ya

@@ -26,7 +26,8 @@ apps y nunca las guarda.**
   `develop`**. Ver `docs/git-flow.md`. Si el humano pide esperar su OK antes de
   commit/PR, respétalo.
 - ✅ **El repo de la raíz es la excepción:** solo `main`, commits directos y `git push`,
-  sin ramas ni PR. Tras cambiar algo aquí: `pnpm verify` verde, commit y push.
+  sin ramas ni PR. Tras cambiar algo aquí: `pnpm verify` verde, commit y push. Si es de
+  lo común, antes pasa la revisión (paso 4 de `docs/git-flow.md` §"Cambiar algo común").
 - ❌ **El repo de la raíz nunca guarda la carpeta de una app.** No quites `/front/` ni
   `/back/` de su `.gitignore` ni hagas `git add -f front/`: si el git de la raíz registra
   una app, un cambio de rama aquí borra archivos del repo de esa app. `pnpm verify` falla
@@ -74,5 +75,5 @@ referencia, no el contenido.
 - Preguntas conceptuales o de exploración (lectura pura) → responde tú directamente.
 - Cambios fuera de las apps (docs de la raíz, agentes, config del arnés, `progress/`) →
   puedes editarlos tú y commitearlos en `main` de la raíz. Si son de lo común, además
-  toca `pnpm sync:apps` y un PR `chore/sync-<tema>` en cada app (ver `docs/git-flow.md`
-  §"Cambiar algo común").
+  toca `pnpm sync:apps`, revisión del `code-reviewer` antes de commitear y un PR
+  `chore/sync-<tema>` en cada app (ver `docs/git-flow.md` §"Cambiar algo común").

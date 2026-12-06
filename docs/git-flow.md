@@ -40,10 +40,14 @@ que hay dentro de cada app (`.claude/agents/`, `.claude/skills/`, `docs/sistema/
    puesta.
 2. Edita el archivo en la raíz.
 3. `pnpm sync:apps`. Con `--check` solo dice qué cambiaría.
-4. Lanza `code-reviewer` sobre el cambio de la raíz y la rama de cada app, nombrando la fuente.
-   Aplica todas sus correcciones en la raíz y vuelve a sincronizar.
+4. Lanza `code-reviewer` sobre el cambio de la raíz y la rama de cada app, nombrando la fuente;
+   el informe va en `progress/review_sync-<tema>.md` de la raíz. Lleva al humano solo lo que
+   necesita su intervención (ver `leader.md`, «Bucle de revisión sin el humano»). Lo de la
+   raíz lo corriges tú; lo propio de una app, su implementador en la rama `chore/sync-<tema>`.
+   Vuelve a sincronizar y relanza la revisión hasta `APPROVED`.
 5. `pnpm verify` verde; en la raíz, commit en `main` y `git push`.
-6. Commit de las copias y PR `chore/sync-<tema> → develop` en cada repo de app.
+6. Commit de las copias (y de lo propio que corrigió la revisión) y PR
+   `chore/sync-<tema> → develop` en cada repo de app.
 
 Mientras una copia no coincida con la raíz, `pnpm verify` (raíz) falla. El sync se niega
 a escribir, **en todas las apps a la vez**, en dos casos:

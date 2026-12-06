@@ -291,10 +291,14 @@ Para cambiar algo común:
    esté puesta.
 2. Edita el archivo **en la raíz**.
 3. `pnpm sync:apps` (o `pnpm sync:apps --check` para ver solo qué cambiaría).
-4. Lanza `code-reviewer` sobre el cambio de la raíz y la rama de cada app, nombrando la fuente.
-   Aplica todas sus correcciones en la raíz y vuelve a sincronizar.
+4. Lanza `code-reviewer` sobre el cambio de la raíz y la rama de cada app, nombrando la fuente;
+   el informe va en `progress/review_sync-<tema>.md` de la raíz. Lleva al humano solo lo que
+   necesita su intervención (ver `leader.md`, «Bucle de revisión sin el humano»). Lo de la
+   raíz lo corriges tú; lo propio de una app, su implementador en la rama `chore/sync-<tema>`.
+   Vuelve a sincronizar y relanza la revisión hasta `APPROVED`.
 5. `pnpm verify` verde; en la raíz, commit en `main` y `git push`.
-6. Commit de las copias en cada repo de app y PR `chore/sync-<tema> → develop`.
+6. Commit de las copias en cada repo de app (y de lo propio que corrigió la revisión) y PR
+   `chore/sync-<tema> → develop`.
 
 El sync tiene dos frenos, y ante cualquiera de los dos **no escribe nada en ninguna app**:
 
@@ -410,6 +414,14 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
   «Revisión completa en una sola pasada» de `code-reviewer.md`. Al despachar `code-reviewer`,
   nombra la fuente contra la que se alinea el cambio y pídele expresamente revisar lo que el
   cambio debió tocar y no tocó. En una re-revisión, díselo y nombra el informe anterior. Si sus
-  hallazgos piden decidir algo (elegir entre opciones, o cambiar alcance o spec), júntalos en una
-  sola ronda de decisiones con el humano. Los que ya traen la corrección exacta y no cambian el
-  spec van directos al implementador, todos juntos.
+  hallazgos piden decidir algo (producto, alcance o spec), júntalos en una sola ronda de
+  decisiones con el humano. Los demás se corrigen sin preguntar, todos juntos (con la opción
+  recomendada si traen varias), como dice la regla siguiente.
+- **Bucle de revisión sin el humano.** Revisión y corrección iteran entre agentes hasta
+  `APPROVED`: corriges tú lo que es de la raíz (docs, agentes, `progress/`) o despachas al
+  implementador lo de una app, y relanzas al `code-reviewer`, sin enseñarle al humano informes
+  ni hallazgos uno a uno. Solo lo interrumpes por lo que necesita su intervención: los hallazgos
+  que piden decidir (regla anterior), publicar texto del prompt o algo irreversible, un gasto,
+  o un bucle que no converge (tres revisiones seguidas con `CHANGES_REQUESTED`; la cuenta
+  vuelve a cero cada vez que interviene el humano). Al terminar, cuéntale en dos líneas qué
+  quedó.

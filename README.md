@@ -131,7 +131,8 @@ Los tres repos de la plantilla se trabajan como un proyecto más: la raíz
 (`sdd-template`) con los moldes `front/` y `back/` (`sdd-template-front`,
 `sdd-template-back`) descargados dentro.
 
-- Un cambio en lo común: edítalo en la raíz, corre `pnpm sync:apps` y haz commit **en los
-  tres repos** (la raíz y cada molde con sus copias).
+- Un cambio en lo común: edítalo en la raíz, corre `pnpm sync:apps`, pasa la revisión del
+  `code-reviewer` (paso 4 de `docs/git-flow.md` §"Cambiar algo común") y haz commit **en
+  los tres repos** (la raíz y cada molde con sus copias).
 - `pnpm verify` debe quedar verde antes de publicar: comprueba, entre otras cosas, que
   los moldes llevan las copias al día y que el git de la raíz no registra ninguna app.
