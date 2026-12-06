@@ -89,7 +89,8 @@ Luego lanza **1 `spec_author`**, pasándole `complexity`, `domains` y
      commits/PR sin la aprobación del humano si este la ha pedido.
    - **`CHANGES_REQUESTED`:** devuelve la card a `in_progress` (`push <app> <name>
      in_progress`) y vuelve a despachar al implementador con los cambios pedidos en
-     `progress/review_<name>.md`.
+     `progress/review_<name>.md`. Si alguno pide decidir, llévalo antes al humano (ver
+     «Revisiones en una sola pasada»).
 
 **Caso C — `spec_ready` SIN aprobación:** NO continúes. Recuérdale al humano que le
 toca leer el spec.
@@ -181,9 +182,8 @@ repo a la vez. Pero tiene un precio concreto:
    `verify` o escribiendo su reporte).
 4. **Al terminar, verifica en qué rama quedó cada commit** (`git log <rama> --oneline`)
    antes de abrir el PR. Un commit en la rama equivocada no da error en ningún sitio.
-5. **El `code-reviewer` muta código de producción y lo revierte**: cuenta como agente
-   exclusivo del árbol, igual que un implementador. Nunca en paralelo con nadie en ese
-   repo.
+5. **El `code-reviewer` corre `pnpm verify` en el árbol** (no edita código): cuenta como agente
+   exclusivo del árbol, igual que un implementador. Nunca en paralelo con nadie en ese repo.
 
 ## Complejidad adaptativa
 
@@ -291,8 +291,10 @@ Para cambiar algo común:
    esté puesta.
 2. Edita el archivo **en la raíz**.
 3. `pnpm sync:apps` (o `pnpm sync:apps --check` para ver solo qué cambiaría).
-4. `pnpm verify` verde; en la raíz, commit en `main` y `git push`.
-5. Commit de las copias en cada repo de app y PR `chore/sync-<tema> → develop`.
+4. Lanza `code-reviewer` sobre el cambio de la raíz y la rama de cada app, nombrando la fuente.
+   Aplica todas sus correcciones en la raíz y vuelve a sincronizar.
+5. `pnpm verify` verde; en la raíz, commit en `main` y `git push`.
+6. Commit de las copias en cada repo de app y PR `chore/sync-<tema> → develop`.
 
 El sync tiene dos frenos, y ante cualquiera de los dos **no escribe nada en ninguna app**:
 
@@ -404,8 +406,10 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 - **i18n:** todo texto visible existe en ES (por defecto) y EN vía `next-intl`; ningún spec de UI se aprueba sin ambos idiomas.
 - **Datos:** una feature que guarda lo que envía el visitante (formulario de contacto, chat que agenda) lleva `domain:supabase`: despacha `database-architect` para esquema y RLS antes del spec, y nombra `supabase` y `supabase-postgres-best-practices` al worker.
 - **Revisiones en una sola pasada.** Antes de mandar a revisar algo que escribiste tú (docs,
-  `progress/`, criterios de pruebas), repásalo tú: afirmaciones exactas, estructura, recuentos y
-  dominios de prueba reservados. Al despachar `code-reviewer`, nombra la fuente contra la que se
-  alinea el cambio y pídele expresamente revisar lo que el cambio debió tocar y no tocó (su regla
-  «Revisión completa en una sola pasada»). Junta todos sus hallazgos en una sola ronda de
-  decisiones con el humano.
+  `progress/`, criterios de aceptación), repásalo tú con la lista del punto 2 de la regla
+  «Revisión completa en una sola pasada» de `code-reviewer.md`. Al despachar `code-reviewer`,
+  nombra la fuente contra la que se alinea el cambio y pídele expresamente revisar lo que el
+  cambio debió tocar y no tocó. En una re-revisión, díselo y nombra el informe anterior. Si sus
+  hallazgos piden decidir algo (elegir entre opciones, o cambiar alcance o spec), júntalos en una
+  sola ronda de decisiones con el humano. Los que ya traen la corrección exacta y no cambian el
+  spec van directos al implementador, todos juntos.
