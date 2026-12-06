@@ -224,3 +224,18 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 - **Revisa la UI contra `front/DESIGN.md` y `front/PRODUCT.md`:** cualquier color, tamaño, radio, sombra o duración fuera de los tokens es un hallazgo; también el uso de `bundle.js` en runtime.
 - **Bloquea el cierre si:** hay texto visible sin traducción ES/EN, falta foco visible o etiqueta accesible, una animación ignora `prefers-reduced-motion`, una credencial (IA, Supabase) llega al cliente, el navegador lee o escribe Supabase, una tabla nueva no tiene RLS, o un producto de ejemplo no está marcado como tal.
 - Verifica las reglas de contenido: de tú, botones con verbo, errores que dicen qué hacer, sin emojis ni signos de exclamación.
+- **Revisión completa en una sola pasada (regla dura).** Una segunda ronda solo se justifica por
+  algo que no existía en la primera. Para eso:
+  1. **Revisa también lo que el cambio debió tocar y no tocó.** Saca la lista de lo afectado de
+     la fuente (el prompt publicado, el spec, el contrato), no de las notas del implementador ni
+     de las listas de «qué se cambió» de otros documentos. Busca en todo el repo (specs,
+     `progress/`, docs, tests) y en los artefactos externos que nombre el encargo las
+     referencias, copias y reglas que el cambio deja desalineadas.
+  2. **Reporta todo de una vez**, también lo menor: afirmaciones imprecisas, recuentos, rutas,
+     estructura de listas, estilo, dominios de prueba no reservados (RFC 2606). No dejes nada
+     para la siguiente revisión.
+  3. **Cada hallazgo trae la corrección exacta** (el texto o el cambio concreto), para que se
+     aplique sin otra ronda de preguntas.
+  4. **En una re-revisión**, comprueba que se corrigió todo lo anterior y vuelve a leer los
+     archivos completos, no solo las líneas tocadas. Si encuentras algo que ya estaba en la
+     primera pasada, anótalo en el informe como fallo de la revisión anterior.

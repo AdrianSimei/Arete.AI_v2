@@ -403,3 +403,9 @@ estas**. Si debajo solo ves el hueco sin rellenar, este proyecto no tiene reglas
 - **Fuente de diseño:** `front/PRODUCT.md` y `front/DESIGN.md` (resumen del sistema de diseño en `front/design-system/`). Toda feature de UI se especifica y valida contra ellos. Inclúyelos siempre al despachar `frontend-developer`, `spec_author` y `code-reviewer`.
 - **i18n:** todo texto visible existe en ES (por defecto) y EN vía `next-intl`; ningún spec de UI se aprueba sin ambos idiomas.
 - **Datos:** una feature que guarda lo que envía el visitante (formulario de contacto, chat que agenda) lleva `domain:supabase`: despacha `database-architect` para esquema y RLS antes del spec, y nombra `supabase` y `supabase-postgres-best-practices` al worker.
+- **Revisiones en una sola pasada.** Antes de mandar a revisar algo que escribiste tú (docs,
+  `progress/`, criterios de pruebas), repásalo tú: afirmaciones exactas, estructura, recuentos y
+  dominios de prueba reservados. Al despachar `code-reviewer`, nombra la fuente contra la que se
+  alinea el cambio y pídele expresamente revisar lo que el cambio debió tocar y no tocó (su regla
+  «Revisión completa en una sola pasada»). Junta todos sus hallazgos en una sola ronda de
+  decisiones con el humano.
