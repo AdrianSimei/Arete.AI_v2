@@ -5,8 +5,9 @@
 // Lo invoca `pnpm verify` y el hook Stop de .claude/settings.json.
 // Sale con código != 0 si algo viola las reglas, poniendo rojo la verificación.
 
-import { readFileSync, existsSync, readdirSync, lstatSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, lstatSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const RESET = "\x1b[0m";
 const RED = "\x1b[31m";
@@ -58,17 +59,66 @@ if (inProgress.length > 1) {
   errors++;
 }
 
-// 3. Specs presentes para toda feature sdd en estado no-pending.
+// 3. Specs presentes para toda feature sdd en estado no-pending: en el árbol o, si no,
+//    en su rama feature/<id>-<name> (local u origin/) o en origin/develop.
+//    El spec se commitea en la rama de su feature y llega a develop con su PR
+//    (docs/git-flow.md), así que con el árbol en otra rama no está aquí.
 //    design.md solo es obligatorio para media/compleja (Capa 3: en trivial y baja
 //    el diseño se embebe en requirements.md).
+function git(args) {
+  return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+}
+
+// Refs donde puede estar el spec de `name`, o null si esta carpeta no es la raíz de un
+// repo git (sin git, o dentro del git de otro, como la raíz que ignora las apps).
+function refsDelSpec(name) {
+  try {
+    if (realpathSync(git(["rev-parse", "--show-toplevel"]).trim()) !== realpathSync(".")) {
+      return null;
+    }
+    const rama = new RegExp(`^refs/(heads|remotes/origin)/feature/\\d+-${name}$`);
+    const refs = git(["for-each-ref", "--format=%(refname)", "refs/heads/feature/",
+      "refs/remotes/origin/feature/"]).split("\n").filter((r) => rama.test(r));
+    const develop = git(["for-each-ref", "--format=%(refname)", "refs/remotes/origin/develop"])
+      .split("\n").filter(Boolean);
+    return [...refs, ...develop];
+  } catch {
+    return null;
+  }
+}
+
+function refConArchivo(refs, ruta) {
+  for (const ref of refs ?? []) {
+    try {
+      git(["cat-file", "-e", `${ref}:${ruta}`]);
+      return ref;
+    } catch {
+      // no está en esa ref
+    }
+  }
+  return null;
+}
+
 for (const f of features) {
   if (!f.sdd || !REQUIRES_SPEC.has(f.status)) continue;
   const dir = join("specs", f.name);
   const required = ["requirements.md", "tasks.md"];
   if (f.complexity && !["trivial", "baja"].includes(f.complexity)) required.push("design.md");
+  let refs;
   for (const file of required) {
-    if (!existsSync(join(dir, file))) {
-      fail(`feature ${f.id} (${f.name}) en ${f.status}: falta ${dir}/${file}`);
+    if (existsSync(join(dir, file))) continue;
+    refs ??= refsDelSpec(f.name);
+    const ref = refConArchivo(refs, `specs/${f.name}/${file}`);
+    if (ref) {
+      warn(
+        `feature ${f.id} (${f.name}) en ${f.status}: ${dir}/${file} no está en este árbol; ` +
+          `está en ${ref}`,
+      );
+    } else {
+      fail(
+        `feature ${f.id} (${f.name}) en ${f.status}: falta ${dir}/${file} ` +
+          `(ni aquí ni en su rama feature/* ni en origin/develop)`,
+      );
       errors++;
     }
   }

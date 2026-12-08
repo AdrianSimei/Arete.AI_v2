@@ -42,8 +42,9 @@ de esa app: su `check:harness` + su código.
 
 ### Nivel 0 — Invariantes del arnés (siempre)
 
-El `check-harness.mjs` de **cada app** valida su proceso: ≤1 `in_progress`, estados y
-`complexity` válidos, specs presentes para features `sdd`, y skills como archivos reales
+El `check-harness.mjs` de **cada app** valida su proceso: ≤1 feature activa (`in_progress`
+o `in_review`), estados y `complexity` válidos, specs presentes para features `sdd` (en el
+árbol o en su rama `feature/*` mientras no se mergea), y skills como archivos reales
 (falla ante symlinks en `.claude/skills/`; solo avisa si queda la caché `.agents/` del
 CLI, que se puede borrar).
 

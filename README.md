@@ -48,13 +48,14 @@ Cada app lleva una **copia** de lo común que le toca (sus agentes, sus skills,
 
 ```
 TÚ (tablero)          AGENTE (Claude Code)                       TÚ (aprobación)
-Backlog card   ─►  pull → spec_author → specs/<name>/  ─►  ⏸ lees y dices "aprobado"
-(domain:ui,api)     (una parte de spec POR APP + contrato)          │
-                   ◄────────────────────────────────────────────────┘
-                   una rama feature/<id>-<slug> POR REPO  ── EN PARALELO ──
+Backlog card   ─►  pull → rama feature/<id>-<slug> POR REPO
+(domain:ui,api)     → spec_author → specs/<name>/ (en esa rama) ─►  ⏸ lees y dices "aprobado"
+                    (una parte de spec POR APP + contrato)              │
+                   ◄────────────────────────────────────────────────────┘
+                   la MISMA rama feature/<id>-<slug>  ── EN PARALELO ──
                      ├─ backend-developer  → back/   (expone el contrato)
                      ├─ frontend-developer → front/  (consume el contrato)
-                     └─ code-reviewer → un PR a develop por repo → done → tarjeta a Done
+                     └─ code-reviewer → un PR a develop por repo → merge → done → tarjeta a Done
                               │
                         pnpm verify  (arnés + verify de las apps implicadas)
 ```

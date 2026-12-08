@@ -41,10 +41,11 @@ Revisar            in_review→done     code-reviewer (solo-lectura)  —
 1. Lee `AGENTS.md`, `feature_list.json` (incluido el registro `apps`) y
    `progress/current.md`.
 2. Corre `pnpm check:harness`. Si falla, **paras** y reportas.
-3. **Lee `docs/git-flow.md`.** El trabajo de una feature `in_progress` va en una rama
-   `feature/<id>-<slug>` (desde `develop`) **en el repo de cada app implicada**,
-   integrada por **PR a `develop`** de ese repo. NUNCA commitees código de feature directo
-   a `main` ni a `develop`. Ver §Git-flow abajo.
+3. **Lee `docs/git-flow.md`.** Todo el trabajo de una feature, **desde su spec**, va en
+   una rama `feature/<id>-<slug>` (desde `develop`) **en el repo de cada app implicada**,
+   integrada por **un PR a `develop`** de ese repo. NUNCA commitees el spec ni el código
+   de una feature directo a `main` ni a `develop`, ni en una rama aparte. Ver §Git-flow
+   abajo.
 4. **Sincroniza el backlog** de cada app (orquestador):
    `node scripts/tracker/index.mjs pull --all` (o `pull <app>`). El backlog vive en el
    `feature_list.json` de **cada app**, no en la raíz (la raíz solo registra las apps).
@@ -68,25 +69,46 @@ la card siga el formato de `docs/tracker.md`: título `<slug> — <qué pasa>`, 
 `complexity:*`, `domain:*` y `name:<slug>`, y sección `## Criterios de aceptación`. Si la
 creó una persona con el formulario, **ponle tú los labels** a partir de lo que dice el
 cuerpo (el formulario no puede ponerlos).
-Luego lanza **1 `spec_author`**, pasándole `complexity`, `domains` y
-**las apps implicadas**. Cuando marque `spec_ready`, **PARAS** y pides aprobación:
-> "Spec listo en `<app>/specs/<name>/` (una parte por app implicada). Revísalo y di
-> **'aprobado'** para implementar, o
+Después **crea la rama `feature/<id>-<slug>` desde `develop` actualizado, en el repo de
+cada app implicada** (`git -C <app> fetch origin` y `git -C <app> switch -c
+feature/<id>-<slug> origin/develop`; ver §Git-flow). Antes, aplica §"Un repo = un working
+tree": si otro agente ocupa el árbol de esa app, no cambies de rama; espera a que termine
+o crea la rama en un worktree fuera del proyecto (`git -C <app> worktree add
+"$TMPDIR/<app>-<slug>" -b feature/<id>-<slug> origin/develop`) y bórralo con `git -C <app>
+worktree remove <ruta>` cuando el `spec_author` termine, antes del Caso B. Créala antes de
+despachar architects o exploradores.
+Luego lanza **1 `spec_author`**, pasándole **el `id` y el `name` de la feature**,
+`complexity`, `domains`, **las apps implicadas** y **la rama de cada una** (y la ruta del
+worktree, si usa uno): el spec y las notas de `progress/` de la fase de spec se commitean
+ahí. Esas notas incluyen las de los architects y los informes de revisión del spec
+(`progress/review_spec_<name>.md`); el `code-reviewer` no commitea, así que los commitea el
+`spec_author` junto con su spec o con sus correcciones. Cuando marque `spec_ready`,
+**PARAS** y pides aprobación:
+> "Spec listo en `<app>/specs/<name>/` (una parte por app implicada), en la rama
+> `feature/<id>-<slug>`. Revísalo y di **'aprobado'** para implementar, o
 > pídeme cambios."
 
 **Caso B — `spec_ready` Y el humano acaba de aprobar:**
-1. Cambia el status a `in_progress` y empuja al tracker **por cada app implicada**:
-   `node scripts/tracker/index.mjs push <app> <name> in_progress`.
-2. **Crea la rama `feature/<id>-<slug>` desde `develop` actualizado, en el repo de cada
-   app implicada** (`git -C <app> …`). Siempre **una rama por repo**: si la feature toca
-   dos apps, son dos ramas (y luego dos PR), cada una con el id del issue de SU repo.
+1. **Pon el árbol de cada app implicada en la rama `feature/<id>-<slug>` del spec**
+   (`git -C <app> switch feature/<id>-<slug>`, solo si nadie más ocupa ese árbol); no
+   crees otra. Siempre **una rama por repo**: si la feature toca dos apps, son dos ramas
+   (y luego dos PR), cada una con el id del issue de SU repo.
+2. Cambia el status a `in_progress` y empuja al tracker **por cada app implicada**:
+   `node scripts/tracker/index.mjs push <app> <name> in_progress`. Commitea en la rama ese
+   cambio del espejo `feature_list.json` junto con la línea `Spec aprobado en <sha>` que
+   escribes al principio de `progress/impl_<name>.md` de la app, con el commit de
+   la rama con el que el humano aprobó el spec (el `code-reviewer` revisa completo lo que
+   cambie desde ahí).
 3. Despacha los **implementadores de dominio** de cada app implicada (ver §Features
    multi-app), cada uno trabajando **en esa rama** con el *contrato del implementador*.
 4. Al terminar todos: mueve la card a **In review** (`push <app> <name> in_review`, por
-   cada app implicada) y lanza **`code-reviewer`**.
-   - **`APPROVED`:** abre **PR `feature/* → develop` en el repo de cada app implicada**
-     (pegando la salida de `pnpm verify`) y cierra según §"Al cerrar" — pero **NO** mergees ni hagas
-     commits/PR sin la aprobación del humano si este la ha pedido.
+   cada app implicada), commitea el espejo en la rama y lanza **`code-reviewer`**.
+   - **`APPROVED`:** en la misma rama, escribe la entrada de `progress/history.md`,
+     commitéala junto con el informe `progress/review_<name>.md` y abre **un único PR
+     `feature/* → develop` en el repo de cada app implicada** (spec + código + notas,
+     pegando la salida de `pnpm verify`). La feature **sigue en `in_review`** hasta el
+     merge: pasa a `done` después, según §"Al cerrar". **NO** mergees ni hagas commits/PR
+     sin la aprobación del humano si este la ha pedido.
    - **`CHANGES_REQUESTED`:** devuelve la card a `in_progress` (`push <app> <name>
      in_progress`) y vuelve a despachar al implementador con los cambios pedidos en
      `progress/review_<name>.md`. Si alguno pide decidir, llévalo antes al humano (ver
@@ -96,7 +118,11 @@ Luego lanza **1 `spec_author`**, pasándole `complexity`, `domains` y
 toca leer el spec.
 
 **Caso D — `in_progress` o `in_review`:** sesión interrumpida. Pregunta si reanudas o
-abortas. Si estaba en `in_review`, reanudar = volver a lanzar al `code-reviewer`.
+abortas. Para reanudar, vuelve a la rama `feature/<id>-<slug>` de cada app implicada. Si
+estaba en `in_review`, mira antes su PR (`gh pr list --repo <OWNER/REPO> --head
+feature/<id>-<slug> --state all`): **mergeado** → cierra según §"Al cerrar"; **abierto**
+→ espera al humano y recuérdaselo; **cerrado sin merge** o sin PR → vuelve a lanzar al
+`code-reviewer` (o a `in_progress` si el humano pidió cambios).
 
 ## Features multi-app (la parte que evita incongruencias)
 
@@ -132,14 +158,15 @@ varias apps al mismo tiempo:
 - Features **independientes** en apps distintas (UI en una + un bug en otra) → también en
   paralelo; son cosas diferentes y no se bloquean entre sí.
 
-El límite duro es **≤1 `in_progress` por app** (cada app lo garantiza con su propio
-check-harness; la raíz delega y **no** impone tope global).
+El límite duro es **≤1 feature activa por app** (`in_progress` o `in_review`, hasta el
+merge de su PR; cada app lo garantiza con su propio check-harness; la raíz delega y **no**
+impone tope global).
 
 ### Un repo = un working tree = un `HEAD`
 
-El tope de `in_progress` habla del **backlog**, no del **árbol de git**. Son cosas
+El tope de features activas habla del **backlog**, no del **árbol de git**. Son cosas
 distintas y confundirlas cuesta caro: una feature `in_progress` y un ajuste de docs en
-otra rama del mismo repo son 1 solo `in_progress`, pero **dos agentes en el mismo
+otra rama del mismo repo son 1 sola feature activa, pero **dos agentes en el mismo
 working tree**.
 
 > **Incidente real que originó esta regla.** Con un `backend-developer` implementando en
@@ -243,8 +270,9 @@ rellena la lista concreta de skills** (fijas de la etapa + condicionales por `do
 > 3. Ejecuta cada `T<n>` de tu app en orden: implementa + escribe su test, marca `[x]`.
 > 4. Asegura que cada `R<n>` que cubre tu app queda con ≥1 test concreto.
 > 5. Corre `pnpm verify:<app>` (desde la raíz) hasta que pase.
-> 6. Registra en `progress/impl_<name>.md` (sección `## <app>`): archivos tocados +
->    mapa `R<n> → test` + salida de tests. **NO marques `done`** (lo hace el reviewer).
+> 6. Registra en `progress/impl_<name>.md` (sección `## <app>`, sin tocar la línea
+>    `Spec aprobado en <sha>`): archivos tocados + mapa `R<n> → test` + salida de tests.
+>    **NO marques `done`** (lo marca el leader tras el merge del PR).
 > 7. Devuelve UNA línea: `done -> progress/impl_<name>.md` o `blocked -> …`.
 
 ## Git-flow (obligatorio; ver `docs/git-flow.md`)
@@ -257,13 +285,18 @@ Ramas de larga vida **en cada repo de app**: `main` (producción) y `develop`
 soporte. **El repo de la raíz es la excepción:** solo `main`, commits directos y
 `git push`, sin ramas ni PR.
 
-- **Siempre una rama por repo.** Al cruzar `spec_ready → in_progress` (Caso B): crea
+- **Siempre una rama por repo.** Antes de lanzar al `spec_author` (Caso A): crea
   `feature/<id>-<slug>` desde `develop` actualizado en el repo de cada app implicada (el
   `<slug>` = `name` de la feature; el `<id>` = issue de ese repo).
-- Los implementadores trabajan en esa rama; cada commit deja `pnpm verify` en camino a
-  verde.
-- Al terminar + `code-reviewer` OK: PR `feature/* → develop` en cada repo, con la salida
-  de `pnpm verify`. No se mergea con `pnpm verify` en rojo.
+- El spec, sus revisiones, sus notas de `progress/` (la entrada de `history.md` incluida)
+  y los cambios de estado del espejo hasta `in_review` se commitean en esa rama. **Nunca**
+  en una rama aparte (`docs/*`, `chore/*`) ni con un PR propio a `develop`. El `done` va
+  después del merge (§"Al cerrar").
+- Al cruzar `spec_ready → in_progress` (Caso B), los implementadores trabajan en **la
+  misma rama**; cada commit deja `pnpm verify` en camino a verde.
+- Al terminar + `code-reviewer` OK: **un único** PR `feature/* → develop` en cada repo,
+  con spec, implementación y tests, y la salida de `pnpm verify`. No se mergea con
+  `pnpm verify` en rojo.
 - Cambios de **gobernanza/docs** de una app que no son de una feature también evitan el
   commit directo a `main`/`develop` (rama `chore/*` + PR); si el humano pide una
   excepción explícita, respétala y déjala anotada.
@@ -356,20 +389,33 @@ Si varios repos comparten un tablero: resuelve a qué repo pertenece una card po
 (`pending`→Backlog, `spec_ready`→Spec Ready, `in_progress`→In Progress,
 `in_review`→In review, `done`→Done, `blocked`→Blocked). El Issue queda **abierto** durante todo el ciclo.
 
-### Al cerrar (`done`) — Issue y card SIEMPRE juntos, mismo paso
+### Al cerrar (`done`) — tras el merge, Issue y card SIEMPRE juntos, mismo paso
 
 Solo tras el **OK del `code-reviewer`** (verifica que el spec existe, la trazabilidad
 `R<n>`↔test y el `verify` verde). Si el trabajo se implementó dentro de otra feature (sin
 spec propio) o fue un fix sin SDD, la card va con label **`sdd:false`**, no a Done con un
 spec fantasma.
 
-1. `node scripts/tracker/index.mjs push <app> <name> done` → card a Done. **El guard Ref-C
-   rechaza este push si la feature es `sdd:true` y falta su `<app>/specs/<name>/`** — es la
-   red automática que respalda al reviewer.
+La feature pasa a `done` **después de que el humano mergee su PR**, no antes (decisión del
+humano, 2026-12-08). Hasta entonces sigue en `in_review` y ocupa su sitio en la app, así
+que no arranca otra feature de esa app. La entrada de `history.md` y el informe del
+`code-reviewer` ya van en la rama (Caso B). Si el humano rechaza el PR o pide cambios, la
+feature vuelve a `in_progress` en la misma rama; en su entrada de `history.md`, anota el
+rechazo y lo que pidió el humano.
+
+1. Tras el merge, con `develop` actualizado en el árbol de la app (`git -C <app> switch
+   develop && git -C <app> pull`): `node scripts/tracker/index.mjs push <app> <name>
+   done` → card a Done. **El guard Ref-C rechaza este push si la feature es `sdd:true` y
+   falta su `<app>/specs/<name>/`** — es la red automática que respalda al reviewer. El
+   tablero es la fuente de verdad y `feature_list.json` su espejo: ese cambio del espejo
+   se commitea en la siguiente rama que se cree en la app, no en una rama propia. Si esa
+   rama es una `chore/sync-<tema>`, commitéalo antes de correr el sync: el sync se niega
+   a escribir si ve `feature_list.json` sin commitear.
 2. `gh issue close <número> --repo <OWNER/REPO> --comment "Feature completada, mergeada
    a develop (PR #<n>)."` — **no lo saltes** aunque la sesión se sienta "terminada".
 3. Antes de cerrar la sesión: `gh issue list --state open` — ninguna feature `done`
-   debe seguir apareciendo. Si aparece, es una fuga: ciérrala ahí mismo.
+   debe seguir apareciendo. Si aparece, es una fuga: ciérrala ahí mismo. Una feature en
+   `in_review` con su PR abierto es lo normal: recuérdaselo al humano.
 
 ## Regla anti-teléfono-descompuesto
 
@@ -384,7 +430,8 @@ completo en chat: lo lees del disco si lo necesitas.
 - ❌ Editar código de las apps (`front/`, `back/`, …) o sus tests.
 - ❌ Cerrar (`done`) una feature sin OK del `code-reviewer` (spec + trazabilidad + verify).
 - ❌ Saltar la puerta de aprobación humana entre `spec_ready` e `in_progress`.
-- ❌ Commitear código de feature directo a `main` o `develop` (usa `feature/*` + PR).
+- ❌ Commitear el spec o el código de una feature directo a `main` o `develop`, o en una
+  rama aparte (usa su `feature/*` + un único PR).
 - ❌ Aceptar resultados de subagentes que vengan en chat sin referencia a archivo.
 - ❌ Dejar que dos apps implementen un contrato distinto: el contrato del spec manda.
 - ❌ Editar una copia sincronizada dentro de una app (`.claude/agents/`, `.claude/skills/`,

@@ -5,7 +5,8 @@
 
 ## Estructura
 
-Cada feature con `"sdd": true` tiene una carpeta en cuanto deja `pending`:
+Cada feature con `"sdd": true` tiene una carpeta en cuanto deja `pending`, commiteada en
+su rama `feature/<id>-<slug>` (llega a `develop` con el PR de la feature):
 
 ```
 <app>/specs/<feature-name>/       # los specs viven DENTRO de cada app, no en la raíz
@@ -16,7 +17,8 @@ Cada feature con `"sdd": true` tiene una carpeta en cuanto deja `pending`:
 
 `<feature-name>` coincide con el campo `name` de la feature. En features **multi-app** hay
 una **parte de spec por app**, con el contrato compartido congelado en el `design.md`. La
-raíz **no** guarda specs: cada app valida los suyos con su check-harness y la raíz delega.
+raíz **no** guarda specs: cada app valida los suyos con su check-harness (que también los
+busca en su rama `feature/*` y en `origin/develop`) y la raíz delega.
 
 ## Estados de una feature
 
@@ -26,14 +28,16 @@ raíz **no** guarda specs: cada app valida los suyos con su check-harness y la r
 | `spec_ready`  | Spec drafted. Esperando aprobación humana. NO se toca código. |
 | `in_progress` | Spec aprobado. Un implementador de dominio trabajando.        |
 | `in_review`   | Implementado. El `code-reviewer` valida trazabilidad y verify. |
-| `done`        | Verde, `code-reviewer` aprobó, sesión cerrada.               |
+| `done`        | PR mergeado a `develop`; card a Done e Issue cerrado.        |
 | `blocked`     | Atascado. Razón en `progress/current.md`.                    |
 
 ## La puerta de aprobación humana
 
 El flujo automático se detiene **una vez**: cuando el `spec_author` termina el spec,
-marca `spec_ready` y para. El humano lee `specs/<feature>/` y dice "aprobado" (o pide
-cambios). Solo entonces el `leader` transiciona `spec_ready → in_progress`.
+marca `spec_ready` y para. El humano lee `specs/<feature>/` en la rama
+`feature/<id>-<slug>` de la feature (ahí se commitea el spec; ver `docs/git-flow.md`) y
+dice "aprobado" (o pide cambios, que se corrigen en esa misma rama). Solo entonces el
+`leader` transiciona `spec_ready → in_progress`.
 
 ```
 pending → [spec_author] → spec_ready → ⏸ HUMANO → in_progress → [implementer] → in_review → [reviewer] → done

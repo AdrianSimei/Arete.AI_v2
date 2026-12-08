@@ -35,8 +35,8 @@ formato de abajo: los **nombres de columna tienen que ser exactos**.
 | Backlog | verde | pending — sin empezar | `pending` |
 | Spec Ready | azul | spec_ready — spec redactado, esperando aprobación humana | `spec_ready` |
 | In Progress | amarillo | in_progress — implementándose | `in_progress` |
-| In review | morado | code-reviewer validando trazabilidad y verify | `in_review` |
-| Done | naranja | done — verificado y cerrado | `done` |
+| In review | morado | code-reviewer validando, o PR abierto esperando el merge | `in_review` |
+| Done | naranja | done — verificado, PR mergeado y cerrado | `done` |
 | Blocked | rojo | blocked — bloqueado, ver progress/current.md | `blocked` |
 
 El tracker traduce columna ↔ estado **por el nombre**. Una columna con otro nombre se lee

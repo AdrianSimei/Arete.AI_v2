@@ -21,7 +21,7 @@ apps y nunca las guarda.**
 - ❌ **No saltes la fase de spec.** Toda feature con `"sdd": true` pasa por `spec_author`.
 - ❌ **No cruces la puerta** `spec_ready → in_progress` sin aprobación humana.
 - ❌ **No commitees directo a `main` ni a `develop` de un repo de app.** El trabajo de
-  una feature `in_progress` va en una rama `feature/<id>-<slug>` (desde `develop`) **del
+  una feature, **desde su spec**, va en una rama `feature/<id>-<slug>` (desde `develop`) **del
   repo de cada app implicada** — siempre una rama por repo — e integra por **PR a
   `develop`**. Ver `docs/git-flow.md`. Si el humano pide esperar su OK antes de
   commit/PR, respétalo.

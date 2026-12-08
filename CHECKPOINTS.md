@@ -17,8 +17,8 @@
 
 ## C2 — El estado es coherente
 
-- [ ] Como mucho una feature en `in_progress` **por app** (en el `feature_list.json` de
-      cada app).
+- [ ] Como mucho una feature activa (`in_progress` o `in_review`) **por app** (en el
+      `feature_list.json` de cada app).
 - [ ] Toda feature `done` tiene tests asociados que pasan.
 - [ ] `progress/current.md` está vacío o describe solo la sesión activa.
 
@@ -48,7 +48,7 @@
 
 - [ ] Toda feature `sdd: true` en `spec_ready`/`in_progress`/`done` tiene su carpeta
       `<app>/specs/<name>/` con los archivos que su `complexity` exige (design.md solo si
-      es `media` o `compleja`).
+      es `media` o `compleja`): en el árbol o, antes del merge, en su rama `feature/*`.
 - [ ] `requirements.md` usa EARS estricto.
 - [ ] Toda feature `done` con `sdd: true` tiene todas sus tasks `[x]` en `tasks.md`.
 - [ ] Cada `R<n>` de `requirements.md` está cubierto por al menos un test concreto.

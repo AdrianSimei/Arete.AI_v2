@@ -135,8 +135,9 @@ viven en cada app; la raíz registra, delega, orquesta y es la fuente de lo com�
   al registrar la feature como `pending`, antes de despachar `spec_author`. Ambos
   cierran JUNTOS al llegar a `done`. Comandos: `.claude/agents/leader.md`
   §"Tracker: Issue + card".
-- **Una feature a la vez POR APP** (≤1 `in_progress` por app; varias apps pueden avanzar en
-  paralelo). Una feature multi-app = **una parte de spec por app**.
+- **Una feature a la vez POR APP** (≤1 activa por app: `in_progress` o `in_review`, hasta
+  el merge de su PR; varias apps pueden avanzar en paralelo). Una feature multi-app =
+  **una parte de spec por app**.
 - **Cada repo lleva su propio git, y siempre es una rama por repo.** Una feature de dos
   apps son dos ramas y dos PR, uno por repo de app. El repo de la raíz es aparte: solo
   `main`, commits directos y `git push`, sin ramas ni PR. Ver `docs/git-flow.md`.
@@ -148,7 +149,7 @@ viven en cada app; la raíz registra, delega, orquesta y es la fuente de lo com�
   las apps (`.claude/agents/`, `.claude/skills/`, `docs/sistema/`…) no se tocan. Si el
   sync se niega a escribir, **para y pregunta**: `--force` y `--permitir-cambios` solo
   con permiso explícito del humano.
-- **Un repo = un working tree = un `HEAD`.** El tope de `in_progress` habla del *backlog*;
+- **Un repo = un working tree = un `HEAD`.** El tope de features activas habla del *backlog*;
   esto habla del *árbol de git*, y son cosas distintas. **Dos agentes a la vez en un repo
   solo si ninguno mueve `HEAD`**; para trabajar en otra rama del mismo repo se usa
   `isolation: "worktree"` del `Agent` — posible, pero un worktree **no trae `node_modules`**,
@@ -158,8 +159,8 @@ viven en cada app; la raíz registra, delega, orquesta y es la fuente de lo com�
 - **No declares `done` sin `pnpm verify` verde** (verifica las apps implicadas).
 - **No saltes la fase de spec** para features `sdd: true`.
 - **No cruces la puerta de aprobación humana** entre `spec_ready` e `in_progress`.
-- **Ni `main` ni `develop` (de ningún repo de app) reciben commits directos** — features
-  en `feature/*` + PR (ver `docs/git-flow.md`).
+- **Ni `main` ni `develop` (de ningún repo de app) reciben commits directos** — features,
+  spec incluido, en `feature/*` + un PR (ver `docs/git-flow.md`).
 - **Cada worker toca solo su app.** Los contratos entre apps viven en el spec
   (`design.md`) y no se cambian unilateralmente.
 - **Documenta en `progress/current.md` mientras trabajas**, no al final.
@@ -168,32 +169,35 @@ viven en cada app; la raíz registra, delega, orquesta y es la fuente de lo com�
 ## 4. Flujo de trabajo (SDD)
 
 ```
-pending → [spec_author] → spec_ready → ⏸ HUMANO → in_progress
-        → [rama feature/* + workers por app] → in_review → [code-reviewer]
-        → PR a develop → done
+pending → [rama feature/* por app] → [spec_author] → spec_ready → ⏸ HUMANO
+        → in_progress → [workers por app, misma rama] → in_review → [code-reviewer]
+        → un PR a develop por repo (spec + código) → merge → done
 ```
 
-1. El `leader` detecta la primera feature `pending` con `"sdd": true`.
+1. El `leader` detecta la primera feature `pending` con `"sdd": true` y crea la rama
+   `feature/<id>-<slug>` desde `develop` **en el repo de cada app implicada**.
 2. Lanza `spec_author`, que crea `<app>/specs/<name>/` en cada app implicada (contrato
-   entre apps congelado en el `design.md`) y marca `spec_ready`.
-3. **Pausa.** El humano lee el spec y aprueba (o pide cambios).
-4. Aprobado: `in_progress`, rama `feature/<id>-<slug>` desde `develop` **en el repo de
-   cada app implicada**, y el leader despacha los workers de esas apps **en paralelo**
-   (contrato ya congelado en el spec; ver `.claude/agents/leader.md` §"Features
-   multi-app").
+   entre apps congelado en el `design.md`), lo commitea en esa rama y marca
+   `spec_ready`.
+3. **Pausa.** El humano lee el spec en la rama y aprueba (o pide cambios, que se
+   corrigen en la misma rama).
+4. Aprobado: `in_progress`, y el leader despacha en **la misma rama** los workers de
+   esas apps **en paralelo** (contrato ya congelado en el spec; ver
+   `.claude/agents/leader.md` §"Features multi-app").
 5. Cada worker ejecuta SUS tasks marcando `[x]`, con test por cada `R<n>` suyo.
 6. La card pasa a **In review** (`in_review`) y el `code-reviewer` verifica trazabilidad
    y `pnpm verify`. Si rechaza, vuelve a `in_progress` con los cambios pedidos.
-7. Si aprueba: PR `feature/* → develop` en cada repo implicado (con salida de verify),
-   merge, `done`, push al tracker y resumen a `history.md`.
+7. Si aprueba: en la misma rama, resumen a `history.md`; luego un único PR
+   `feature/* → develop` en cada repo implicado (spec + código, con salida de verify).
+   Tras el merge, `done` (push al tracker) y se cierra el Issue.
 
 Detalle del despacho por etapa/dominio/app: `.claude/agents/leader.md`.
 
 ## 5. Cierre de sesión
 
 1. Corre `pnpm verify` — todo verde (el hook `Stop` también lo valida).
-2. Si la feature está acabada: `done` (reviewer/leader), empuja la card a Done
-   (`push <app> <name> done`, tras OK del reviewer) **y cierra el Issue del repo**
+2. Si la feature está acabada y su PR mergeado: `done` (leader), empuja la card
+   a Done (`push <app> <name> done`, tras OK del reviewer) **y cierra el Issue del repo**
    (`gh issue close <n> --comment "…"`).
    **Issue y card cierran SIEMPRE juntos** — no es un extra opcional. Después corre
    `gh issue list --state open` y confirma que ninguna feature `done` sigue apareciendo.

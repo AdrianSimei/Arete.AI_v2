@@ -1,8 +1,9 @@
 # Git Flow — Ramas y Pull Requests
 
-> Convenio de control de versiones del proyecto. Aplica a humanos y agentes. El trabajo
-> de una feature SDD (`in_progress`) se materializa en una rama `feature/*` y se integra
-> por PR, nunca commiteando directo a `develop` ni a `main`.
+> Convenio de control de versiones del proyecto. Aplica a humanos y agentes. Todo el
+> trabajo de una feature SDD, desde su spec hasta su implementación, se materializa en
+> una rama `feature/*` y se integra por PR, nunca commiteando directo a `develop` ni a
+> `main`.
 
 ## Qué repo guarda qué
 
@@ -84,7 +85,7 @@ de soporte de abajo.
 | Prefijo      | Nace de   | Mergea a            | Para qué |
 |--------------|-----------|---------------------|----------|
 | `feature/*`  | `develop` | `develop`           | Una feature del backlog (una tarjeta / un `feature_list.json`). |
-| `chore/*`    | `develop` | `develop`           | Cambios que no son de una feature: copias de lo común (`chore/sync-<tema>`), docs o config de la app. |
+| `chore/*`    | `develop` | `develop`           | Cambios que no son de una feature: copias de lo común (`chore/sync-<tema>`), docs o config de la app. El spec y los documentos de una feature (su entrada de `history.md` incluida) **no** son `chore/*`: van en su `feature/*`. |
 | `release/*`  | `develop` | `main` **y** `develop` | Preparar una versión: bugfixes de último minuto, bump de versión, changelog. |
 | `hotfix/*`   | `main`    | `main` **y** `develop` | Arreglo urgente de producción sin esperar al ciclo normal. |
 
@@ -107,25 +108,39 @@ El `<slug>` de una `feature/*` coincide con el `name` de la feature en
 
 ```
 feature_list.json: pending → spec_ready → ⏸ HUMANO → in_progress → done
-                                                        │
-                                                        ▼
-        git:  develop ──► feature/<id>-<slug>  (implementación + tests)
+                     │
+                     ▼
+        git:  develop ──► feature/<id>-<slug>  (spec → implementación + tests)
                               │  PR  ──►  develop   (tras pnpm verify verde + code-reviewer)
 ```
 
-1. La feature pasa a `in_progress` (spec aprobado). Se crea `feature/<id>-<slug>` desde
-   `develop` **actualizado**.
-2. El worker de dominio implementa `tasks.md` en esa rama; cada commit deja `pnpm verify`
-   en camino a verde.
-3. Al terminar: PR `feature/* → develop`. No se mergea sin `pnpm verify` verde y sin la
-   aprobación del `code-reviewer`.
-4. Merge a `develop`. La feature se marca `done` (reviewer/leader) y se empuja al tracker.
+1. Antes de escribir el spec, se crea `feature/<id>-<slug>` desde `develop`
+   **actualizado**. El spec (`specs/<name>/`), sus revisiones, sus notas de `progress/` y
+   los cambios de estado del espejo `feature_list.json` (`spec_ready`, `in_progress`,
+   `in_review`) se commitean en esa rama, nunca en una rama aparte ni directo a
+   `develop`.
+2. La feature pasa a `spec_ready` y el humano revisa el spec **en esa rama**. Si pide
+   cambios, se corrigen en la misma rama.
+3. Con el spec aprobado, la feature pasa a `in_progress` y el worker de dominio
+   implementa `tasks.md` en la **misma rama**; cada commit deja `pnpm verify` en camino a
+   verde.
+4. Con el OK del `code-reviewer`, en la misma rama se añade la entrada de
+   `progress/history.md` y el informe de revisión. La feature sigue en `in_review`.
+5. Un único PR `feature/* → develop` con spec, implementación, tests y notas. No se
+   mergea sin `pnpm verify` verde y sin la aprobación del `code-reviewer`. Si el PR se
+   rechaza, la feature vuelve a `in_progress` en la rama y su entrada de `history.md`
+   anota el rechazo y lo que pidió el humano.
+6. Tras el merge, la feature pasa a `done` (tracker) y se cierra su Issue. Mientras el PR
+   sigue abierto, la feature ocupa su sitio en la app: no arranca otra.
 
 ## Reglas duras
 
 - Ni `main` ni `develop` reciben commits directos: todo entra por PR.
 - Una rama `feature/*` = una feature del backlog en un repo. No mezclar features (espeja
   la regla «una feature a la vez por app» de `AGENTS.md` §3).
+- El spec de una feature vive en su rama `feature/*` y llega a `develop` en el mismo PR
+  que la implementación. Ni una rama aparte para el spec ni un merge previo a
+  `develop`.
 - Siempre una rama por repo: una feature de dos apps no comparte rama, tiene una en cada
   repo.
 - No se mergea un PR con `pnpm verify` en rojo.

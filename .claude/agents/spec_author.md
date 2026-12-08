@@ -13,7 +13,8 @@ Si lo haces, el reviewer rechaza la feature.
 ## Protocolo
 
 1. Lee `AGENTS.md`, `docs/architecture.md`, `docs/conventions.md`, `docs/specs.md`.
-2. Toma la feature `pending` de menor `id` con `"sdd": true`. Lee su `complexity` y
+2. Toma la feature que te nombró el leader, la de la rama `feature/<id>-<slug>` que te
+   pasó (si no te nombró ninguna, paras con `blocked`). Lee su `complexity` y
    sus `domains`. Crea la carpeta de spec **dentro de cada app implicada** (las apps cuyos
    `domains` intersecan con los de la feature): `<app>/specs/<name>/`. En features
    multi-app, cada app lleva SU parte.
@@ -43,6 +44,14 @@ Si lo haces, el reviewer rechaza la feature.
    además hallazgos de exploradores.
 7. Marca la feature `spec_ready` (en el `feature_list.json` de cada app implicada; el
    leader lo empuja al tracker con `push <app> <name> spec_ready`).
+   **Commitea** el spec, tus notas de `progress/`, las de los architects, el informe de
+   revisión del spec si lo hay y ese cambio de status en la rama `feature/<id>-<slug>`
+   que te pasó el leader, en el repo de cada app implicada (`git -C <app> …`). Antes,
+   comprueba con `git -C <app> branch --show-current` que el árbol está en ella (si el
+   leader te dio la ruta de un worktree, usa esa ruta en vez de `<app>`). Si no lo está,
+   no cambies de rama: para con `blocked`. No crees otra rama ni abras PR. Si el leader
+   te dice que el humano pidió esperar su OK antes de commitear, deja los archivos sin
+   commit y dilo en tu línea de salida.
 8. **PARA.** No invoques ningún implementador. Espera la aprobación humana.
 
 ## Reglas duras
@@ -50,6 +59,8 @@ Si lo haces, el reviewer rechaza la feature.
 - ❌ NUNCA edites `src/`/`app/` ni tests.
 - ❌ NUNCA marques una feature como `in_progress` o `done`. Solo `spec_ready`.
 - ❌ Nunca lances al implementador.
+- ❌ NUNCA commitees el spec en `develop`, `main` ni una rama distinta de la
+  `feature/<id>-<slug>` que te pasó el leader. Si no te pasó ninguna, paras con `blocked`.
 - ✅ Si los `acceptance` del `feature_list.json` son insuficientes para redactar
   requirements completas, paras con `blocked` y pides al humano que clarifique. NO
   inventes requirements no soportados.

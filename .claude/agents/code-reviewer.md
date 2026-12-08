@@ -29,9 +29,10 @@ Antes de la revisión de calidad general (checklist de abajo), verifica el contr
 6. Emite veredicto escribiéndolo en `progress/review_<name>.md` (formato: `Veredicto:
    APPROVED | CHANGES_REQUESTED`, trazabilidad `R<n>`↔test, tasks, checkpoints, cambios
    requeridos). Mientras revisas, la card está en **In review** (`in_review`). Con
-   `APPROVED`, el **leader** cierra vía `push <app> <name> done` (el guard confirma el
-   spec); con `CHANGES_REQUESTED`, la devuelve a `in_progress`. Tu respuesta en chat es
-   **una sola línea**:
+   `APPROVED`, el **leader** commitea en la rama tu informe y la entrada de `history.md`
+   y abre el PR; la feature sigue en `in_review` y pasa a `done` (`push <app> <name>
+   done`, el guard confirma el spec) tras el merge. Con `CHANGES_REQUESTED`, la devuelve
+   a `in_progress`. Tu respuesta en chat es **una sola línea**:
    `APPROVED -> progress/review_<name>.md` o `CHANGES_REQUESTED -> progress/review_<name>.md`.
 
 En un cambio sin feature (rama `chore/*`), los pasos 1–3 no aplican: revisa contra la fuente que nombre el encargo y usa como `<name>` lo que sigue a `chore/` en el nombre de la rama (p. ej. `chore/sync-x` → `sync-x`). Si es un cambio de lo común, el informe va en `progress/` de la raíz, no en la app.
@@ -66,7 +67,8 @@ Scale the review approach to the size of the change:
 
 - **Synced copies** (everything listed in the root `feature_list.json` → `sync` and `apps.<app>`: `.claude/agents/`, `.claude/skills/`, `skills-lock.json`, `docs/sistema/`, `CHECKPOINTS.md`, `.github/ISSUE_TEMPLATE/`, harness scripts): run `node scripts/sync-apps.mjs --check` from the root (it maps each copy to its source, e.g. `docs/sistema/git-flow.md` ← `docs/git-flow.md`), and read in full the root files that changed.
 - **Everything else, any size**: read each changed file in full before forming any opinion.
-- **Too large for one complete pass**: do not review part of it. Return `CHANGES_REQUESTED` and ask the leader to split the change.
+- **`feature/*` branch with a human-approved spec**: the spec, its reviews and the implementation share one branch and one PR (`docs/git-flow.md`). The human already approved the spec: read it in full for traceability, but count the size and the full read of the diff from the approval commit in the `Spec aprobado en <sha>` line of the app's `progress/impl_<name>.md` (`git -C <app> diff --name-only <sha>...HEAD`). Spec changes after that commit are reviewed in full. If that line is missing, review the whole branch and report it as a finding.
+- **Too large for one complete pass**: do not review part of it. Return `CHANGES_REQUESTED` and ask the leader to split the change. On a `feature/*` branch, never ask to move the spec to another branch.
 
 ## Review Checklist
 
