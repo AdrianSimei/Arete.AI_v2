@@ -107,7 +107,7 @@ El `<slug>` de una `feature/*` coincide con el `name` de la feature en
 ## Flujo de una feature (encaja con el pipeline SDD)
 
 ```
-feature_list.json: pending → spec_ready → ⏸ HUMANO → in_progress → done
+feature_list.json: pending → spec_ready → ⏸ HUMANO → in_progress → in_review → merge → done
                      │
                      ▼
         git:  develop ──► feature/<id>-<slug>  (spec → implementación + tests)

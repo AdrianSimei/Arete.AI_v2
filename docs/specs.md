@@ -40,7 +40,8 @@ dice "aprobado" (o pide cambios, que se corrigen en esa misma rama). Solo entonc
 `leader` transiciona `spec_ready → in_progress`.
 
 ```
-pending → [spec_author] → spec_ready → ⏸ HUMANO → in_progress → [implementer] → in_review → [reviewer] → done
+pending → [spec_author] → spec_ready → ⏸ HUMANO → in_progress → [implementer] → in_review → [reviewer]
+        → PR a develop → merge → [leader] → done
 ```
 
 ## Complejidad adaptativa
@@ -146,7 +147,7 @@ contrato:
 4. Asegura que cada `R<n>` queda cubierto por ≥1 test concreto.
 5. Corre `pnpm verify` hasta que pase.
 6. Registra en `progress/impl_<name>.md`: archivos tocados, mapa `R<n> → test`, salida
-   de tests. **No marca `done`** (lo hace el reviewer).
+   de tests. **No marca `done`** (lo marca el leader tras el merge del PR).
 
 ## Cuándo NO aplica SDD
 

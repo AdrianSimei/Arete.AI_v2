@@ -33,7 +33,9 @@ Implementar UI     in_progress        frontend-developer          frontend-desig
 Implementar API    in_progress        backend-developer           nodejs-backend-patterns
   (app con domain api)
 Implementar IA     in_progress        prompt-engineer             ai-sdk
-Revisar            in_review→done     code-reviewer (solo-lectura)  —
+Revisar            in_review          code-reviewer (solo-lectura)  —
+Cerrar (tras       in_review→done     — (leader)                  —
+  el merge)
 ```
 
 ## Protocolo de arranque (al recibir la primera tarea)
@@ -53,7 +55,8 @@ Revisar            in_review→done     code-reviewer (solo-lectura)  —
 ## Flujo SDD (obligatorio) con puerta de aprobación humana
 
 ```
-pending → [spec_author] → spec_ready → ⏸ HUMANO APRUEBA → in_progress → [workers] → in_review → [reviewer] → done
+pending → [spec_author] → spec_ready → ⏸ HUMANO APRUEBA → in_progress → [workers] → in_review → [reviewer]
+        → PR a develop → merge → [leader] → done
 ```
 
 NUNCA saltes la fase de spec. NUNCA lances un implementador si la feature está en
