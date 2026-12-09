@@ -42,8 +42,6 @@ aparte y **no** se construyen aquí. Visión de sistema: `docs/architecture.md`.
 **Pendientes del arranque:**
 - Proteger `main` y `develop` en `Arete.AI_v2_landing` (GitHub → Settings → Branches).
 - Quedan abiertos en `front/PRODUCT.md`: lema en inglés en ambos idiomas (inferido), métricas de éxito, resto de productos, a dónde enlaza Palestra y cómo agenda el chat.
-- ai-elements no se instaló (su CLI anuncia deprecación hacia el registry de shadcn);
-  revisar la skill `ai-elements` de la raíz cuando llegue la feature del chat.
 - `--muted` (variable CSS) sigue siendo el texto secundario de marca; solo las clases
   siguen la convención de shadcn (`bg-muted` = surface-raised, `text-muted-foreground`).
 - **Añadir otra app** (p. ej. una API): regístrala en `feature_list.json → apps`, añade su
@@ -69,6 +67,15 @@ aparte y **no** se construyen aquí. Visión de sistema: `docs/architecture.md`.
   `impeccable init`; los ajustes pequeños sobre lo existente siguen sin él.
   `/impeccable doctor` detecta y repara desfases entre `PRODUCT.md`, `DESIGN.md`,
   `.impeccable/` y la versión instalada — córrelo tras actualizar la skill.
+- **UI de chat: patrones de AI Elements de shadcn.** Skill `shadcn`, regla `rules/chat.md`
+  (`https://ui.shadcn.com/docs/ai-elements`). La skill `ai-elements` es la librería antigua
+  (elements.ai-sdk.dev), que shadcn sustituye: no se usa (2026-12-08).
+- **La skill `shadcn` ejecuta `npx shadcn@latest info --json` al cargarse.** Socket lo marca
+  como riesgo de cadena de suministro; el humano aceptó ese riesgo (2026-12-08): no se cambia.
+- **Actualizar una skill ya instalada:** `npx skills update <skill> -p -y` en la raíz
+  (`-p` = solo las del proyecto; `-y` = sin preguntas; sin `<skill>` las actualiza todas). El
+  CLI descarga el repo entero de la skill, así que puede tardar: no teclees en esa terminal
+  mientras clona, porque se cancela. Después, `pnpm sync:apps` y `pnpm verify`.
 
 ---
 

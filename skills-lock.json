@@ -1,13 +1,5 @@
 {
   "skills": {
-    "ai-elements": {
-      "commit": "ca8be600bfd01b3131f9bf6134b51602a71f4374",
-      "computedHash": "e92b5aca35680ce4a8ed672ae9d8d8b58335e7fd48e3321911590882a7e7f619",
-      "installMode": "copy",
-      "skillPath": "skills/ai-elements/SKILL.md",
-      "source": "vercel/ai-elements",
-      "sourceType": "github"
-    },
     "ai-sdk": {
       "commit": "fac1d6a5882903594278edef0d58859d25c80ae8",
       "computedHash": "59cd2dc82c5458f2819992fc3d27204ed16edfc9170870c6f8f04c44bac17772",
@@ -209,8 +201,8 @@
       "sourceType": "github"
     },
     "shadcn": {
-      "commit": "bfa64ff4d1cb7317d2403ecb176df6826d4caffc",
-      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8",
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
       "installMode": "copy",
       "skillPath": "skills/shadcn/SKILL.md",
       "source": "shadcn/ui",

@@ -250,9 +250,13 @@ Aplica por igual a skills de **UI** (`impeccable`, `shadcn`, `frontend-design`�
     y el reviewer.
   - `api` → prioriza `backend-developer` + `nodejs-backend-patterns`.
   - `ia` → `ai-sdk` (lógica: streaming, agents, tools) en `prompt-engineer`/worker de la
-    app backend, y `ai-elements` (UI de chat) en `frontend-developer` si hay app de UI
-    implicada. Si la feature **migra o actualiza** código de AI SDK v6 a v7, añade
-    `migrate-ai-sdk-v6-to-v7` al worker que toque ese código.
+    app backend, y para la UI de chat, `shadcn` en `frontend-developer` si hay app de UI
+    implicada: su regla `rules/chat.md` y los patrones de AI Elements de shadcn
+    (`https://ui.shadcn.com/docs/ai-elements/base/<patrón>.md`, compuestos con piezas de
+    shadcn como `Trace`, `Message` o `Item`; en Radix, `asChild` donde dicen `render`).
+    La skill `ai-elements` es la librería antigua (elements.ai-sdk.dev), que shadcn
+    sustituye: no se nombra al despachar. Si la feature **migra o actualiza** código de
+    AI SDK v6 a v7, añade `migrate-ai-sdk-v6-to-v7` al worker que toque ese código.
 
 ## Contrato del implementador (inclúyelo en el prompt al despachar)
 
